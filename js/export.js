@@ -831,6 +831,8 @@ const ExportService = {
             docRegNo: docRegNo,
             docType: 'Formulir Rencana Pengembangan Individu (IDP ASN)',
             employeeName: u.name,
+            employeeNip: cleanNip,
+            tahun: Store.getActiveYear(),
             dateText: tanggalSurat
           }) : `
             <div>
@@ -1129,6 +1131,8 @@ const ExportService = {
             docRegNo: docRegNo,
             docType: 'Rapor Diagnostik Kesenjangan & Peta Karier ASN',
             employeeName: u.name,
+            employeeNip: cleanNip,
+            tahun: Store.getActiveYear(),
             dateText: tanggalSurat
           }) : `
             <div>
@@ -2572,6 +2576,8 @@ const ExportService = {
                 docRegNo: docRegNo,
                 docType: 'Surat Keterangan Kepatuhan Bangkom 20 JP',
                 employeeName: u.name,
+                employeeNip: cleanNip,
+                tahun: Store.getActiveYear(),
                 dateText: tanggalSurat
               }) : `
                 <div>Bandar Lampung, ${tanggalSurat}</div>
@@ -4200,6 +4206,21 @@ const AuditService = {
     try {
       localStorage.setItem('sip_audit_logs', JSON.stringify(logs.slice(0, 100)));
     } catch (e) {}
+
+    // Persistensi log audit forensik ke tabel public.audit_logs Supabase
+    if (typeof supabaseClient !== 'undefined') {
+      try {
+        supabaseClient.from('audit_logs').insert({
+          nip: String(newLog.nip || '196910261992032002').replace(/\s+/g, ''),
+          nama: newLog.aktor || 'Sistem',
+          aksi: `[${newLog.kategori}] ${newLog.aktivitas}`,
+          keterangan: `${newLog.detail} (Status: ${newLog.status})`,
+          user_agent: (typeof navigator !== 'undefined' ? navigator.userAgent : '').slice(0, 180)
+        }).then(({ error }) => {
+          if (error) console.warn('Audit cloud insert notice:', error.message);
+        });
+      } catch (e) {}
+    }
 
     // Jika tab audit sedang aktif dibuka, refresh tampilannya
     const pane = document.getElementById('masterPaneAudit');

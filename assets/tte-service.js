@@ -575,12 +575,17 @@
       docRegNo = '800.1.1/IDP-BAPPEDA/2026/001',
       docType = 'Dokumen IDP Resmi Pegawai',
       employeeName = 'ANDI ARAFAT, S.T., M.E.',
+      employeeNip = '',
+      tahun = '',
       dateText = ''
     }) {
       const now = new Date();
       const dateStr = dateText || `${now.getDate()} Oktober ${now.getFullYear()}`;
+      const cleanEmpNip = String(employeeNip || '').replace(/\s+/g, '');
       // Alamat portal verifikasi TTE resmi yang dapat dipindai langsung oleh kamera smartphone (iOS / Android)
-      const verifUrl = `https://website-bappeda.vercel.app/verif?reg=${encodeURIComponent(docRegNo)}&type=${encodeURIComponent(docType)}&emp=${encodeURIComponent(employeeName)}`;
+      let verifUrl = `https://website-bappeda.vercel.app/verif?reg=${encodeURIComponent(docRegNo)}&type=${encodeURIComponent(docType)}&emp=${encodeURIComponent(employeeName)}`;
+      if (cleanEmpNip) verifUrl += `&nip=${encodeURIComponent(cleanEmpNip)}`;
+      if (tahun) verifUrl += `&tahun=${encodeURIComponent(tahun)}`;
       const qrSvg = this.generateQrSvg(verifUrl, 72);
 
       return `

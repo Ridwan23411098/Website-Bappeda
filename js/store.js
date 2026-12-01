@@ -1878,6 +1878,10 @@ const Store = {
         this.updateUserStats();
       }
 
+      if (typeof this.loadActionPlansFromCloud === 'function') {
+        await this.loadActionPlansFromCloud(cleanNip);
+      }
+
       this.save();
     } catch (err) {
       console.warn('Gagal memuat IDP dari Supabase, menggunakan data lokal:', err);
@@ -2322,8 +2326,129 @@ const Store = {
   },
 
   // =========================================================================
-  // METODE PENGELOLAAN RENCANA AKSI & TINDAK LANJUT (TRANSFER OF LEARNING)
+  // METODE PENGELOLAAN RENCANA AKSI & TINDAK LANJUT (TRANSFER OF LEARNING + CLOUD SYNC)
   // =========================================================================
+  _mapActionPlanToRow(plan) {
+    const cleanNip = String(plan.nip || this.state.user?.nip || '').replace(/\s+/g, '');
+    return {
+      id: Number(plan.id),
+      nip: cleanNip,
+      pegawai: plan.pegawai || this.state.user?.name || 'Pegawai ASN',
+      unit_kerja: plan.unitKerja || this.state.user?.unitKerja || 'Bappeda Provinsi Lampung',
+      tahun: Number(plan.tahun || this.getActiveYear() || 2026),
+      program: plan.program || '',
+      rencana_aksi: plan.rencanaAksi || '',
+      output_konkret: plan.outputKonkret || '',
+      target_waktu: plan.targetWaktu || '',
+      status: plan.status || 'Sedang Berjalan',
+      bukti_tindak_lanjut: plan.buktiTindakLanjut || '',
+      bukti_url: plan.buktiUrl || '',
+      nama_file_bukti: plan.namaFileBukti || null,
+      tipe_bukti: plan.tipeBukti || 'file',
+      keterangan_bukti: plan.keteranganBukti || '',
+      tanggal_unggah: plan.tanggalUnggah || null,
+      status_pengesahan: plan.statusPengesahan || 'Menunggu Pengesahan Atasan',
+      evaluasi_atasan: plan.evaluasiAtasan || '',
+      nilai_dampak: Number(plan.nilaiDampak) || 5,
+      nama_verifikator: plan.namaVerifikator || null,
+      jabatan_verifikator: plan.jabatanVerifikator || null,
+      tanggal_pengesahan: plan.tanggalPengesahan || null,
+      tanggal_selesai: plan.tanggalSelesai || null,
+      updated_at: plan.updated_at || new Date().toISOString()
+    };
+  },
+
+  _mapRowToActionPlan(row) {
+    return {
+      id: Number(row.id),
+      nip: row.nip,
+      pegawai: row.pegawai,
+      unitKerja: row.unit_kerja,
+      tahun: row.tahun || 2026,
+      program: row.program,
+      rencanaAksi: row.rencana_aksi,
+      outputKonkret: row.output_konkret,
+      targetWaktu: row.target_waktu,
+      status: row.status,
+      buktiTindakLanjut: row.bukti_tindak_lanjut,
+      buktiUrl: row.bukti_url || '',
+      namaFileBukti: row.nama_file_bukti,
+      tipeBukti: row.tipe_bukti || 'file',
+      keteranganBukti: row.keterangan_bukti || '',
+      tanggalUnggah: row.tanggal_unggah,
+      statusPengesahan: row.status_pengesahan || 'Menunggu Pengesahan Atasan',
+      evaluasiAtasan: row.evaluasi_atasan || '',
+      nilaiDampak: row.nilai_dampak || 5,
+      namaVerifikator: row.nama_verifikator,
+      jabatanVerifikator: row.jabatan_verifikator,
+      tanggalPengesahan: row.tanggal_pengesahan,
+      tanggalSelesai: row.tanggal_selesai,
+      created_at: row.created_at,
+      updated_at: row.updated_at
+    };
+  },
+
+  async _upsertActionPlanToCloud(plan) {
+    if (typeof supabaseClient === 'undefined' || !plan || !plan.id) return false;
+    try {
+      const payload = this._mapActionPlanToRow(plan);
+      const { error } = await supabaseClient
+        .from('action_plans')
+        .upsert(payload, { onConflict: 'id' });
+      if (error) {
+        console.warn('Sinkronisasi action_plans ke Supabase tertunda (jalankan setup_action_plans.sql jika tabel belum dibuat):', error.message);
+        return false;
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  },
+
+  async _deleteActionPlanFromCloud(planId) {
+    if (typeof supabaseClient === 'undefined' || !planId) return;
+    try {
+      await supabaseClient.from('action_plans').delete().eq('id', Number(planId));
+    } catch (e) { }
+  },
+
+  async loadActionPlansFromCloud(targetNip = null) {
+    if (typeof supabaseClient === 'undefined') return;
+    try {
+      let query = supabaseClient
+        .from('action_plans')
+        .select('*')
+        .order('updated_at', { ascending: false });
+      if (targetNip) {
+        const cleanNip = String(targetNip).replace(/\s+/g, '');
+        query = query.eq('nip', cleanNip);
+      }
+      const { data, error } = await query;
+      if (error || !Array.isArray(data)) return;
+
+      if (!Array.isArray(this.state.actionPlans)) {
+        this.state.actionPlans = [];
+      }
+
+      data.forEach(row => {
+        const mapped = this._mapRowToActionPlan(row);
+        const existingIdx = this.state.actionPlans.findIndex(p => Number(p.id) === mapped.id);
+        if (existingIdx !== -1) {
+          const localUpdated = new Date(this.state.actionPlans[existingIdx].updated_at || 0).getTime();
+          const remoteUpdated = new Date(mapped.updated_at || 0).getTime();
+          if (remoteUpdated >= localUpdated) {
+            this.state.actionPlans[existingIdx] = { ...this.state.actionPlans[existingIdx], ...mapped };
+          }
+        } else {
+          this.state.actionPlans.unshift(mapped);
+        }
+      });
+      this.save();
+    } catch (e) {
+      // Tabel action_plans mungkin belum dijalankan di SQL Editor
+    }
+  },
+
   getActionPlans(targetNip = null) {
     if (!Array.isArray(this.state.actionPlans) || this.state.actionPlans.length === 0) {
       this.state.actionPlans = (this.defaultState && this.defaultState.actionPlans)
@@ -2349,6 +2474,7 @@ const Store = {
       unitKerja: 'Bidang Perencanaan, Pengendalian & Evaluasi Pembangunan Daerah'
     };
 
+    let savedItem = null;
     if (planData.id) {
       const idx = this.state.actionPlans.findIndex(p => p.id === Number(planData.id));
       if (idx !== -1) {
@@ -2359,6 +2485,7 @@ const Store = {
           pegawai: this.state.actionPlans[idx].pegawai || currentAsn.name,
           updated_at: new Date().toISOString()
         };
+        savedItem = this.state.actionPlans[idx];
       }
     } else {
       const newPlan = {
@@ -2368,15 +2495,20 @@ const Store = {
         unitKerja: currentAsn.unitKerja || 'Bappeda Provinsi Lampung',
         statusPengesahan: 'Menunggu Pengesahan Atasan',
         created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
         ...planData
       };
       this.state.actionPlans.unshift(newPlan);
+      savedItem = newPlan;
     }
     this.save();
+    if (savedItem) {
+      this._upsertActionPlanToCloud(savedItem);
+    }
     return true;
   },
 
-  saveActionPlanEvidence(planId, evidenceData) {
+  async saveActionPlanEvidence(planId, evidenceData, file = null) {
     if (!Array.isArray(this.state.actionPlans)) return false;
     const idx = this.state.actionPlans.findIndex(p => p.id === Number(planId));
     if (idx === -1) return false;
@@ -2386,9 +2518,56 @@ const Store = {
     const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     const formattedDate = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
 
+    let fileUrl = evidenceData.buktiUrl || currentPlan.buktiUrl || '';
+    let uploadedToCloud = false;
+
+    if (file) {
+      if (typeof supabaseClient !== 'undefined') {
+        try {
+          const cleanNip = String(currentPlan.nip || this.state.user?.nip || 'asn').replace(/\s+/g, '');
+          const ext = (file.name.split('.').pop() || 'pdf').toLowerCase();
+          const safeBase = file.name.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40);
+          const filePath = `action_plans/${cleanNip}_${planId}_${Date.now()}_${safeBase}.${ext}`;
+
+          const { error: uploadErr } = await supabaseClient.storage
+            .from('sertifikat_idp')
+            .upload(filePath, file, { cacheControl: '3600', upsert: true });
+
+          if (!uploadErr) {
+            const { data: pub } = supabaseClient.storage
+              .from('sertifikat_idp')
+              .getPublicUrl(filePath);
+            if (pub && pub.publicUrl) {
+              fileUrl = pub.publicUrl;
+              uploadedToCloud = true;
+            }
+          }
+        } catch (err) {
+          console.warn('Upload bukti fisik ke Supabase Storage gagal, beralih ke penyimpanan lokal IndexedDB:', err);
+        }
+      }
+
+      if (!uploadedToCloud) {
+        try {
+          const localDataUrl = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = e => resolve(e.target.result);
+            reader.onerror = () => resolve('');
+            reader.readAsDataURL(file);
+          });
+          if (localDataUrl && typeof IDBHelper !== 'undefined') {
+            await IDBHelper.setFile(`ap_${planId}`, localDataUrl);
+          }
+        } catch (e) { }
+      }
+    } else if (evidenceData.tipeBukti === 'link' && evidenceData.buktiTindakLanjut) {
+      fileUrl = evidenceData.buktiTindakLanjut;
+    }
+
     this.state.actionPlans[idx] = {
       ...currentPlan,
       buktiTindakLanjut: evidenceData.buktiTindakLanjut || evidenceData.namaFileBukti || evidenceData.url || currentPlan.buktiTindakLanjut,
+      buktiUrl: uploadedToCloud ? fileUrl : (evidenceData.tipeBukti === 'link' ? fileUrl : ''),
       tipeBukti: evidenceData.tipeBukti || 'file',
       namaFileBukti: evidenceData.namaFileBukti || null,
       keteranganBukti: evidenceData.keteranganBukti || '',
@@ -2398,6 +2577,8 @@ const Store = {
       tanggalSelesai: formattedDate,
       updated_at: now.toISOString()
     };
+
+    const updatedPlan = this.state.actionPlans[idx];
 
     // Tambah notifikasi pengunggahan bukti untuk atasan/admin
     if (typeof this.addNotification === 'function') {
@@ -2410,10 +2591,22 @@ const Store = {
     }
 
     this.save();
-    return this.state.actionPlans[idx];
+    await this._upsertActionPlanToCloud(updatedPlan);
+
+    // Kirim notifikasi cloud real-time ke admin & pimpinan
+    try {
+      await this.sendNotification({
+        penerima: 'admin',
+        judul: 'Bukti Hasil Kerja Rencana Aksi Diunggah',
+        pesan: `${updatedPlan.pegawai || 'Pegawai'} mengunggah bukti "${updatedPlan.buktiTindakLanjut}" untuk "${updatedPlan.rencanaAksi}".`,
+        tipe: 'info'
+      });
+    } catch (e) { }
+
+    return { plan: updatedPlan, uploadedToCloud };
   },
 
-  validateActionPlanBySupervisor(planId, validationData) {
+  async validateActionPlanBySupervisor(planId, validationData) {
     if (!Array.isArray(this.state.actionPlans)) return false;
     const idx = this.state.actionPlans.findIndex(p => p.id === Number(planId));
     if (idx === -1) return false;
@@ -2437,23 +2630,39 @@ const Store = {
       updated_at: now.toISOString()
     };
 
+    const updatedPlan = this.state.actionPlans[idx];
+
     if (typeof this.addNotification === 'function') {
       this.addNotification({
         title: statusPengesahan === 'Disahkan Atasan' ? '✅ Hasil Kerja Disahkan Atasan' : '⚠️ Bukti Hasil Perlu Perbaikan',
-        message: `Rencana aksi "${currentPlan.rencanaAksi}" telah dievaluasi oleh ${verifierName}: ${this.state.actionPlans[idx].evaluasiAtasan}`,
+        message: `Rencana aksi "${currentPlan.rencanaAksi}" telah dievaluasi oleh ${verifierName}: ${updatedPlan.evaluasiAtasan}`,
         type: statusPengesahan === 'Disahkan Atasan' ? 'success' : 'warning',
         time: 'Baru saja'
       });
     }
 
     this.save();
-    return this.state.actionPlans[idx];
+    await this._upsertActionPlanToCloud(updatedPlan);
+
+    if (updatedPlan.nip) {
+      try {
+        await this.sendNotification({
+          penerima: String(updatedPlan.nip).replace(/\s+/g, ''),
+          judul: statusPengesahan === 'Disahkan Atasan' ? '✅ Bukti Rencana Aksi Disahkan' : '⚠️ Perbaikan Bukti Rencana Aksi',
+          pesan: `"${updatedPlan.rencanaAksi}" dievaluasi oleh ${verifierName}: ${updatedPlan.evaluasiAtasan}`,
+          tipe: statusPengesahan === 'Disahkan Atasan' ? 'success' : 'warning'
+        });
+      } catch (e) { }
+    }
+
+    return updatedPlan;
   },
 
   deleteActionPlan(id) {
     if (!Array.isArray(this.state.actionPlans)) return;
     this.state.actionPlans = this.state.actionPlans.filter(p => p.id !== Number(id));
     this.save();
+    this._deleteActionPlanFromCloud(id);
   },
 
   async submitIdp() {
@@ -2642,6 +2851,9 @@ const Store = {
           }
         });
         this.save();
+      }
+      if (typeof this.loadActionPlansFromCloud === 'function') {
+        await this.loadActionPlansFromCloud();
       }
     } catch (e) {
       console.warn("Gagal sinkron verifikasi dari Supabase:", e);

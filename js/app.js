@@ -2381,7 +2381,7 @@ const App = {
     if (previewEl) previewEl.style.display = 'none';
   },
 
-  submitActionPlanEvidence() {
+  async submitActionPlanEvidence() {
     const planId = this._selectedEvidencePlanId || Number(document.getElementById('uploadEvidencePlanId')?.value);
     if (!planId) return;
 
@@ -2391,8 +2391,9 @@ const App = {
 
     const desc = descInp?.value?.trim() || '';
     let buktiValue = '';
-    let tipeBukti = this._currentEvidenceTab || 'file';
+    const tipeBukti = this._currentEvidenceTab || 'file';
     let namaFile = null;
+    const selectedFile = this._selectedEvidenceFile || null;
 
     if (tipeBukti === 'link') {
       const url = urlInp?.value?.trim();
@@ -2402,27 +2403,86 @@ const App = {
       }
       buktiValue = url;
     } else {
-      if (this._selectedEvidenceFile) {
-        buktiValue = this._selectedEvidenceFile.name;
-        namaFile = this._selectedEvidenceFile.name;
+      const plans = Store.getActionPlans ? Store.getActionPlans() : (Store.state.actionPlans || []);
+      const existingPlan = plans.find(p => p.id === Number(planId));
+      if (selectedFile) {
+        buktiValue = selectedFile.name;
+        namaFile = selectedFile.name;
+      } else if (existingPlan && (existingPlan.namaFileBukti || existingPlan.buktiTindakLanjut)) {
+        buktiValue = existingPlan.buktiTindakLanjut || existingPlan.namaFileBukti;
+        namaFile = existingPlan.namaFileBukti || existingPlan.buktiTindakLanjut;
       } else {
-        buktiValue = 'Laporan_Bukti_Hasil_Kerja_Bappeda_2026.pdf';
-        namaFile = 'Laporan_Bukti_Hasil_Kerja_Bappeda_2026.pdf';
+        this.toast('Silakan pilih berkas PDF/Dokumen/Gambar bukti hasil kerja terlebih dahulu!', 'warning');
+        return;
       }
     }
 
-    Store.saveActionPlanEvidence(planId, {
-      buktiTindakLanjut: buktiValue,
-      namaFileBukti: namaFile,
-      tipeBukti: tipeBukti,
-      keteranganBukti: desc || 'Bukti implementasi hasil pelatihan telah diunggah dan siap diverifikasi atasan.',
-      status: (markCompleteChk && markCompleteChk.checked) ? 'Tuntas Terealisasi' : 'Sedang Berjalan'
-    });
+    const submitBtn = document.querySelector('#uploadActionPlanEvidenceModal .modal-footer .btn-primary');
+    const origBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = 'Mengunggah ke Cloud...';
+    }
 
-    this.closeModal('uploadActionPlanEvidenceModal');
-    this.renderActionPlans();
-    if (typeof this.renderReviewPage === 'function') this.renderReviewPage();
-    this.toast('✅ Bukti fisik berhasil diunggah! Status: Menunggu Pengesahan Atasan.', 'success');
+    try {
+      const result = await Store.saveActionPlanEvidence(planId, {
+        buktiTindakLanjut: buktiValue,
+        namaFileBukti: namaFile,
+        tipeBukti: tipeBukti,
+        keteranganBukti: desc || 'Bukti implementasi hasil pelatihan telah diunggah dan siap diverifikasi atasan.',
+        status: (markCompleteChk && markCompleteChk.checked) ? 'Tuntas Terealisasi' : 'Sedang Berjalan'
+      }, tipeBukti === 'file' ? selectedFile : null);
+
+      this._selectedEvidenceFile = null;
+      this.closeModal('uploadActionPlanEvidenceModal');
+      this.renderActionPlans();
+      if (typeof this.renderReviewPage === 'function') this.renderReviewPage();
+
+      if (typeof AuditService !== 'undefined') {
+        AuditService.log('Rencana Aksi', 'Unggah Bukti Hasil Kerja', `Mengunggah bukti (${buktiValue}) untuk Rencana Aksi #${planId}.`, 'Sukses');
+      }
+
+      const cloudMsg = (result && result.uploadedToCloud)
+        ? '☁️ Bukti fisik berhasil diunggah ke Cloud Storage & diajukan untuk pengesahan atasan!'
+        : '✅ Bukti fisik berhasil disimpan! Status: Menunggu Pengesahan Atasan.';
+      this.toast(cloudMsg, 'success');
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = origBtnHtml;
+      }
+    }
+  },
+
+  async openActionPlanEvidencePreview(planId) {
+    const plans = Store.getActionPlans ? Store.getActionPlans() : (Store.state.actionPlans || []);
+    const item = plans.find(p => p.id === Number(planId));
+    if (!item) return;
+
+    const fileName = item.namaFileBukti || item.buktiTindakLanjut || 'Dokumen_Hasil_Kerja_2026.pdf';
+    let resolvedUrl = item.buktiUrl || null;
+
+    if (!resolvedUrl && typeof IDBHelper !== 'undefined') {
+      try {
+        const localData = await IDBHelper.getFile(`ap_${item.id}`);
+        if (localData) resolvedUrl = localData;
+      } catch (e) { }
+    }
+
+    if (resolvedUrl && (resolvedUrl.startsWith('http') || resolvedUrl.startsWith('data:') || resolvedUrl.startsWith('blob:'))) {
+      if (typeof this.openPdfViewer === 'function') {
+        this.openPdfViewer(fileName, {
+          pegawai: item.pegawai || Store.state.user?.name,
+          nip: item.nip || Store.state.user?.nip,
+          pelatihan: item.program || 'Implementasi Rencana Aksi',
+          tanggal: item.tanggalUnggah || item.tanggalSelesai || '-'
+        }, resolvedUrl);
+      } else {
+        window.open(resolvedUrl, '_blank', 'noopener,noreferrer');
+      }
+    } else {
+      this.toast('Berkas fisik tidak ditemukan di penyimpanan lokal/cloud. Silakan unggah ulang berkas PDF/gambar.', 'warning');
+    }
   },
 
   openViewEvidenceModal(planId) {
@@ -2468,6 +2528,7 @@ const App = {
     if (cardContent) {
       const isLink = item.tipeBukti === 'link' || (item.buktiTindakLanjut && item.buktiTindakLanjut.startsWith('http'));
       if (isLink) {
+        const safeUrl = String(item.buktiTindakLanjut || '').replace(/"/g, '&quot;');
         cardContent.innerHTML = `
           <div style="padding: 14px; background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
             <div style="display: flex; align-items: center; gap: 10px;">
@@ -2479,13 +2540,17 @@ const App = {
                 <div style="font-size: 11px; color: #0284c7; word-break: break-all; margin-top: 2px;">${item.buktiTindakLanjut}</div>
               </div>
             </div>
-            <a href="${item.buktiTindakLanjut}" target="_blank" class="btn btn-primary btn-sm" style="background: #0284c7; border-color: #0284c7; font-weight: 700; font-size: 11px; padding: 6px 14px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+            <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="background: #0284c7; border-color: #0284c7; font-weight: 700; font-size: 11px; padding: 6px 14px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
               Buka Produk Kerja ➔
             </a>
           </div>
         `;
       } else {
         const fileName = item.namaFileBukti || item.buktiTindakLanjut || 'Dokumen_Hasil_Kerja_2026.pdf';
+        const isCloudStored = Boolean(item.buktiUrl && item.buktiUrl.startsWith('http'));
+        const storageStatusText = isCloudStored
+          ? '☁️ Tersimpan di Cloud Storage Supabase • Dapat diakses lintas perangkat'
+          : '💾 Tersimpan di Arsip Perangkat Lokal (IndexedDB)';
         cardContent.innerHTML = `
           <div style="padding: 14px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
             <div style="display: flex; align-items: center; gap: 10px;">
@@ -2494,10 +2559,10 @@ const App = {
               </div>
               <div>
                 <b style="font-size: 12.5px; color: #1e293b;">${fileName}</b>
-                <div style="font-size: 10.5px; color: #64748b; margin-top: 2px;">Dokumen Bukti Fisik • Terverifikasi Arsip Bappeda</div>
+                <div style="font-size: 10.5px; color: ${isCloudStored ? '#0284c7' : '#64748b'}; margin-top: 2px; font-weight: 600;">${storageStatusText}</div>
               </div>
             </div>
-            <button type="button" class="btn btn-outline btn-sm" style="font-weight: 700; font-size: 11px; padding: 6px 14px; display: inline-flex; align-items: center; gap: 5px;" onclick="App.toast('Membuka pratinjau dokumen ${fileName}...', 'info')">
+            <button type="button" class="btn btn-outline btn-sm" style="font-weight: 700; font-size: 11px; padding: 6px 14px; display: inline-flex; align-items: center; gap: 5px;" onclick="App.openActionPlanEvidencePreview(${item.id})">
               ${getIcon('Eye', 13)} Unduh / Lihat Berkas
             </button>
           </div>
@@ -2525,7 +2590,7 @@ const App = {
     }
   },
 
-  submitEvidenceValidation() {
+  async submitEvidenceValidation() {
     const planId = this._currentViewingPlanId || Number(document.getElementById('viewEvidencePlanId')?.value);
     if (!planId) return;
 
@@ -2549,11 +2614,16 @@ const App = {
       jabatanVerifikator: 'Kepala Bappeda / Atasan Langsung'
     };
 
-    Store.validateActionPlanBySupervisor(planId, payload);
+    await Store.validateActionPlanBySupervisor(planId, payload);
     this.closeModal('viewActionPlanEvidenceModal');
     this.renderActionPlans();
     if (typeof this.renderReviewPage === 'function') this.renderReviewPage();
-    this.toast(`✅ Status pengesahan berhasil disimpan: ${selectedStatus}!`, 'success');
+
+    if (typeof AuditService !== 'undefined') {
+      AuditService.log('Verifikasi', `Pengesahan Rencana Aksi (${selectedStatus})`, `Validasi bukti Rencana Aksi #${planId} (Dampak L4: ${payload.nilaiDampak}/5). Catatan: ${payload.evaluasiAtasan}`, 'Sukses');
+    }
+
+    this.toast(`✅ Status pengesahan berhasil disimpan & disinkronkan: ${selectedStatus}!`, 'success');
   },
 
   openExecutiveFollowUpModal() {
