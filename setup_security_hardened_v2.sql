@@ -380,6 +380,7 @@ REVOKE UPDATE, DELETE ON TABLE public.audit_logs FROM anon, authenticated;
 GRANT SELECT, INSERT ON TABLE public.audit_logs TO anon, authenticated;
 
 DROP POLICY IF EXISTS "Audit Logs Immutable" ON public.audit_logs;
+DROP POLICY IF EXISTS "Audit Logs Read Policy" ON public.audit_logs;
 CREATE POLICY "Audit Logs Read Policy" ON public.audit_logs FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Audit Logs Insert Policy" ON public.audit_logs;
 CREATE POLICY "Audit Logs Insert Policy" ON public.audit_logs FOR INSERT WITH CHECK (true);
