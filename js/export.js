@@ -2301,6 +2301,31 @@ const ExportService = {
       : (u.nip || '-');
     const docRegNo = `800.1.1/TL-IDP/0481/VI.01/BAPPEDA/${now.getFullYear()}`;
 
+    // Tentukan Atasan Langsung resmi dari DUK 2026 (default Kepala Bappeda bagi Sekretaris/Pejabat Eselon III)
+    let supervisor = {
+      name: 'Dr. ANANG RISGIYANTO, S.K.M., M.Kes.',
+      pangkat: 'Pembina Utama Madya (IV/d)',
+      nip: '19750731 200003 1 002',
+      title: 'Kepala Bappeda Provinsi Lampung'
+    };
+    const isTopOfficial = /sekretaris|kepala badan|kepala bidang/i.test(u.jabatan || '');
+    if (!isTopOfficial && Array.isArray(Store.state?.employees)) {
+      const unitHead = Store.state.employees.find(e =>
+        String(e.unit || '').toLowerCase() === String(u.unitKerja || '').toLowerCase() &&
+        /kepala bidang|sekretaris|kepala uptd/i.test(e.jabatan || '') &&
+        String(e.nip || '').replace(/\s+/g, '') !== cleanNip
+      );
+      if (unitHead) {
+        const sNip = String(unitHead.nip || '').replace(/[^0-9]/g, '');
+        supervisor = {
+          name: unitHead.name || unitHead.nama,
+          pangkat: unitHead.pangkat || 'Pembina Tk. I (IV/b)',
+          nip: sNip.length === 18 ? `${sNip.slice(0,8)} ${sNip.slice(8,14)} ${sNip.slice(14,15)} ${sNip.slice(15,18)}` : (unitHead.nip || '-'),
+          title: 'Atasan Langsung (Penilai Kinerja)'
+        };
+      }
+    }
+
     let printContainer = document.getElementById('officialPrintContainer');
     if (!printContainer) {
       printContainer = document.createElement('div');
@@ -2310,84 +2335,84 @@ const ExportService = {
 
     let planRowsHtml = '';
     if (actionPlans.length === 0) {
-      planRowsHtml = `<tr><td colspan="6" style="text-align: center; padding: 18px; color: #666;">Belum ada rencana aksi tindak lanjut yang didaftarkan.</td></tr>`;
+      planRowsHtml = `<tr><td colspan="6" style="text-align: center; padding: 14px; color: #666;">Belum ada rencana aksi tindak lanjut yang didaftarkan.</td></tr>`;
     } else {
       actionPlans.forEach((ap, idx) => {
         const statusBadge = ap.status === 'Tuntas Terealisasi'
-          ? `<span style="display:inline-block; padding: 2px 6px; background: #e6f4ea; color: #137333; font-weight: 700; border-radius: 3px; font-size: 9pt;">Tuntas Terealisasi</span>`
+          ? `<span style="display:inline-block; padding: 2px 6px; background: #e6f4ea; color: #137333; font-weight: 700; border-radius: 3px; font-size: 8.5pt;">Tuntas Terealisasi</span>`
           : ap.status === 'Sedang Berjalan'
-          ? `<span style="display:inline-block; padding: 2px 6px; background: #fef7e0; color: #b06000; font-weight: 700; border-radius: 3px; font-size: 9pt;">Sedang Berjalan</span>`
-          : `<span style="display:inline-block; padding: 2px 6px; background: #f1f3f4; color: #3c4043; font-weight: 600; border-radius: 3px; font-size: 9pt;">Direncanakan</span>`;
+          ? `<span style="display:inline-block; padding: 2px 6px; background: #fef7e0; color: #b06000; font-weight: 700; border-radius: 3px; font-size: 8.5pt;">Sedang Berjalan</span>`
+          : `<span style="display:inline-block; padding: 2px 6px; background: #f1f3f4; color: #3c4043; font-weight: 600; border-radius: 3px; font-size: 8.5pt;">Direncanakan</span>`;
 
         planRowsHtml += `
           <tr>
-            <td style="border: 1px solid #000; padding: 7px 6px; text-align: center; font-size: 9.5pt;">${idx + 1}</td>
-            <td style="border: 1px solid #000; padding: 7px 8px; font-size: 9.5pt; font-weight: 600;">${ap.program}</td>
-            <td style="border: 1px solid #000; padding: 7px 8px; font-size: 9.5pt;">${ap.rencanaAksi}</td>
-            <td style="border: 1px solid #000; padding: 7px 8px; font-size: 9.5pt; font-weight: 600; color: #1e3a8a;">${ap.outputKonkret}</td>
-            <td style="border: 1px solid #000; padding: 7px 8px; text-align: center; font-size: 9pt;">${ap.targetWaktu}</td>
-            <td style="border: 1px solid #000; padding: 7px 8px; text-align: center; font-size: 9pt;">${statusBadge}</td>
+            <td style="border: 1px solid #000; padding: 5px 5px; text-align: center; font-size: 9pt;">${idx + 1}</td>
+            <td style="border: 1px solid #000; padding: 5px 7px; font-size: 9pt; font-weight: 600;">${ap.program}</td>
+            <td style="border: 1px solid #000; padding: 5px 7px; font-size: 9pt;">${ap.rencanaAksi}</td>
+            <td style="border: 1px solid #000; padding: 5px 7px; font-size: 9pt; font-weight: 600; color: #1e3a8a;">${ap.outputKonkret}</td>
+            <td style="border: 1px solid #000; padding: 5px 6px; text-align: center; font-size: 8.5pt;">${ap.targetWaktu}</td>
+            <td style="border: 1px solid #000; padding: 5px 6px; text-align: center; font-size: 8.5pt;">${statusBadge}</td>
           </tr>
         `;
       });
     }
 
     printContainer.innerHTML = `
-      <div class="official-print-paper" style="font-family: 'Times New Roman', Times, serif; color: #000; line-height: 1.4; font-size: 10.5pt; padding: 18px 26px;">
+      <div class="official-print-paper" style="font-family: 'Times New Roman', Times, serif; color: #000; line-height: 1.35; font-size: 10pt; padding: 10px 22px;">
         ${kopHtml}
 
-        <div style="text-align: center; margin: 12px 0 16px;">
-          <h2 style="font-size: 12.5pt; font-weight: 750; text-transform: uppercase; margin: 0; text-decoration: underline; letter-spacing: 0.5px;">
+        <div style="text-align: center; margin: 8px 0 12px;">
+          <h2 style="font-size: 12pt; font-weight: 750; text-transform: uppercase; margin: 0; text-decoration: underline; letter-spacing: 0.4px;">
             LEMBAR KOMITMEN TINDAK LANJUT &amp; RENCANA AKSI PENERAPAN HASIL PENGEMBANGAN KOMPETENSI ASN
           </h2>
-          <div style="font-size: 10pt; font-weight: 700; margin-top: 3px; font-family: Arial, sans-serif;">
+          <div style="font-size: 9.5pt; font-weight: 700; margin-top: 2px; font-family: Arial, sans-serif;">
             (ACTION PLAN TRANSFER OF LEARNING TAHUN ANGGARAN ${now.getFullYear()})
           </div>
-          <div style="font-size: 9.5pt; font-family: Arial, sans-serif; margin-top: 2px;">
+          <div style="font-size: 9pt; font-family: Arial, sans-serif; margin-top: 2px;">
             NOMOR: ${docRegNo}
           </div>
         </div>
 
-        <p style="text-align: justify; margin-bottom: 12px; line-height: 1.45;">
+        <p style="text-align: justify; margin-bottom: 8px; line-height: 1.4;">
           Dalam rangka menjamin pemanfaatan hasil pengembangan kompetensi ASN dan akuntabilitas kinerja instansi pemerintah sesuai Peraturan LAN RI Nomor 10 Tahun 2018 dan SE Kepala Bappeda No. 800.1.1/0481/VI.01/BAPPEDA/2026, yang bertanda tangan di bawah ini:
         </p>
 
-        <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 10pt;">
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 9.5pt;">
           <tr>
-            <td style="width: 25%; padding: 3px 0; font-weight: 600;">Nama Lengkap</td>
+            <td style="width: 24%; padding: 2px 0; font-weight: 600;">Nama Lengkap</td>
             <td style="width: 2%;">:</td>
-            <td style="width: 73%; font-weight: 750;">${u.name}</td>
+            <td style="width: 74%; font-weight: 750;">${u.name}</td>
           </tr>
           <tr>
-            <td style="padding: 3px 0; font-weight: 600;">NIP</td>
+            <td style="padding: 2px 0; font-weight: 600;">NIP</td>
             <td>:</td>
             <td>${nipFormatted}</td>
           </tr>
           <tr>
-            <td style="padding: 3px 0; font-weight: 600;">Pangkat / Golongan</td>
+            <td style="padding: 2px 0; font-weight: 600;">Pangkat / Golongan</td>
             <td>:</td>
             <td>${u.pangkat || 'Penata Tk. I (III/d)'}</td>
           </tr>
           <tr>
-            <td style="padding: 3px 0; font-weight: 600;">Jabatan / Unit Kerja</td>
+            <td style="padding: 2px 0; font-weight: 600;">Jabatan / Unit Kerja</td>
             <td>:</td>
             <td>${u.jabatan || 'Perencana Ahli Pertama'} / ${u.unitKerja || 'Bappeda Provinsi Lampung'}</td>
           </tr>
         </table>
 
-        <div style="font-weight: 750; margin-bottom: 6px; font-size: 10.5pt; text-transform: uppercase;">
+        <div style="font-weight: 750; margin-bottom: 5px; font-size: 10pt; text-transform: uppercase;">
           MATRIKS RENCANA AKSI &amp; OUTPUT KONKRET PENERAPAN DI UNIT KERJA:
         </div>
 
-        <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px;">
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 10px;">
           <thead>
-            <tr style="background-color: #f1f3f4; text-align: center; font-weight: 750; font-size: 9.5pt;">
-              <th style="border: 1px solid #000; padding: 7px 4px; width: 5%;">NO</th>
-              <th style="border: 1px solid #000; padding: 7px 6px; width: 23%;">PROGRAM IDP</th>
-              <th style="border: 1px solid #000; padding: 7px 6px; width: 28%;">RENCANA AKSI PENERAPAN</th>
-              <th style="border: 1px solid #000; padding: 7px 6px; width: 24%;">WUJUD OUTPUT / PRODUK</th>
-              <th style="border: 1px solid #000; padding: 7px 6px; width: 10%;">TARGET</th>
-              <th style="border: 1px solid #000; padding: 7px 6px; width: 10%;">STATUS</th>
+            <tr style="background-color: #f1f3f4; text-align: center; font-weight: 750; font-size: 9pt;">
+              <th style="border: 1px solid #000; padding: 5px 4px; width: 5%;">NO</th>
+              <th style="border: 1px solid #000; padding: 5px 6px; width: 23%;">PROGRAM IDP</th>
+              <th style="border: 1px solid #000; padding: 5px 6px; width: 28%;">RENCANA AKSI PENERAPAN</th>
+              <th style="border: 1px solid #000; padding: 5px 6px; width: 24%;">WUJUD OUTPUT / PRODUK</th>
+              <th style="border: 1px solid #000; padding: 5px 6px; width: 10%;">TARGET</th>
+              <th style="border: 1px solid #000; padding: 5px 6px; width: 10%;">STATUS</th>
             </tr>
           </thead>
           <tbody>
@@ -2395,43 +2420,52 @@ const ExportService = {
           </tbody>
         </table>
 
-        <div style="border: 1px solid #000; padding: 10px 12px; margin-bottom: 18px; background: #fafafa; font-size: 9.5pt; line-height: 1.4;">
+        <div style="border: 1px solid #000; padding: 8px 10px; margin-bottom: 12px; background: #fafafa; font-size: 9pt; line-height: 1.35;">
           <b>PERNYATAAN KOMITMEN PEGAWAI:</b><br>
           <i>"Saya menyatakan bersungguh-sungguh berkomitmen untuk mengimplementasikan seluruh kompetensi dan hasil pembelajaran ke dalam pelaksanaan tugas pokok dan fungsi pada unit kerja saya di Bappeda Provinsi Lampung, guna menghasilkan output konkret yang meningkatkan efisiensi dan kualitas dokumen perencanaan pembangunan daerah."</i>
         </div>
 
-        <table style="width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 10pt;">
-          <tr>
-            <td style="width: 50%; vertical-align: top; text-align: center; padding-right: 15px;">
-              <div>Mengetahui &amp; Menyetujui,</div>
-              <div style="font-weight: 700; margin-top: 2px;">Atasan Langsung (Penilai Kinerja)</div>
-              <div style="height: 52px; display: flex; align-items: center; justify-content: center; font-size: 9pt; color: #555;">
-                <i>(Tanda Tangan Elektronik Tersertifikasi)</i>
-              </div>
-              <div style="font-weight: 750; text-decoration: underline;">Dr. IR. H. HENDRIYANTO, M.T.</div>
-              <div style="font-size: 9pt; margin-top: 2px;">Pembina Utama Muda (IV/c)<br>NIP. 19720415 199803 1 004</div>
-            </td>
-            <td style="width: 50%; vertical-align: top; text-align: center; padding-left: 15px;">
-              <div>Bandar Lampung, ${tanggalSurat}</div>
-              <div style="font-weight: 700; margin-top: 2px;">Pegawai ASN yang Membuat Komitmen,</div>
-              <div style="height: 52px; display: flex; align-items: center; justify-content: center; font-size: 9pt; color: #555;">
-                <i>(Tanda Tangan Digital)</i>
-              </div>
-              <div style="font-weight: 750; text-decoration: underline;">${u.name}</div>
-              <div style="font-size: 9pt; margin-top: 2px;">NIP. ${nipFormatted}</div>
-            </td>
-          </tr>
-        </table>
+        <!-- BLOK TANDA TANGAN & FOOTER (ANTI TERPOTONG HALAMAN) -->
+        <div style="page-break-inside: avoid; break-inside: avoid;">
+          <table style="width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 9.5pt; page-break-inside: avoid; break-inside: avoid;">
+            <tr style="page-break-inside: avoid; break-inside: avoid;">
+              <td style="width: 50%; vertical-align: top; text-align: center; padding-right: 12px;">
+                <div>Mengetahui &amp; Menyetujui,</div>
+                <div style="font-weight: 700; margin-top: 2px;">${supervisor.title}</div>
+                <div style="height: 44px; display: flex; align-items: center; justify-content: center; font-size: 8.5pt; color: #555;">
+                  <i>(Tanda Tangan Elektronik Tersertifikasi)</i>
+                </div>
+                <div style="font-weight: 750; text-decoration: underline;">${supervisor.name}</div>
+                <div style="font-size: 8.5pt; margin-top: 2px; line-height: 1.35;">
+                  <div>${supervisor.pangkat}</div>
+                  <div style="white-space: nowrap;">NIP. ${supervisor.nip}</div>
+                </div>
+              </td>
+              <td style="width: 50%; vertical-align: top; text-align: center; padding-left: 12px;">
+                <div>Bandar Lampung, ${tanggalSurat}</div>
+                <div style="font-weight: 700; margin-top: 2px;">Pegawai ASN yang Membuat Komitmen,</div>
+                <div style="height: 44px; display: flex; align-items: center; justify-content: center; font-size: 8.5pt; color: #555;">
+                  <i>(Tanda Tangan Digital)</i>
+                </div>
+                <div style="font-weight: 750; text-decoration: underline;">${u.name}</div>
+                <div style="font-size: 8.5pt; margin-top: 2px; line-height: 1.35;">
+                  <div>${u.pangkat || 'Penata Tk. I (III/d)'}</div>
+                  <div style="white-space: nowrap;">NIP. ${nipFormatted}</div>
+                </div>
+              </td>
+            </tr>
+          </table>
 
-        <!-- FOOTER RESMI SPBE -->
-        <div style="margin-top: 24px; padding-top: 8px; border-top: 1px dashed #999; font-size: 8pt; color: #444; display: flex; justify-content: space-between; align-items: center; font-family: Arial, sans-serif;">
-          <div>Dokumen ini sah dan diterbitkan secara digital melalui <b>SIP-KOMPETENSI Bappeda Provinsi Lampung</b> (Terverifikasi BSrE BSSN).</div>
-          <div>Hal 1 dari 1</div>
+          <!-- FOOTER RESMI SPBE -->
+          <div style="margin-top: 14px; padding-top: 6px; border-top: 1px dashed #999; font-size: 7.8pt; color: #444; display: flex; justify-content: space-between; align-items: center; font-family: Arial, sans-serif;">
+            <div>Dokumen ini sah dan diterbitkan secara digital melalui <b>SIP-KOMPETENSI Bappeda Provinsi Lampung</b> (Terverifikasi BSrE BSSN).</div>
+            <div style="white-space: nowrap;">Hal 1 dari 1</div>
+          </div>
         </div>
       </div>
     `;
 
-    this.applyFlexiblePrintPageStyle('10mm 12mm 12mm 12mm');
+    this.applyFlexiblePrintPageStyle('8mm 12mm 10mm 12mm');
     document.body.insertBefore(printContainer, document.body.firstChild);
     setTimeout(() => {
       window.print();
@@ -2564,7 +2598,8 @@ const ExportService = {
         </p>
 
         <!-- AREA PENGESAHAN KEPALA BADAN -->
-        <table style="width: 100%; border-collapse: collapse; margin-top: 14px;">
+        <div style="page-break-inside: avoid; break-inside: avoid;">
+          <table style="width: 100%; border-collapse: collapse; margin-top: 12px; page-break-inside: avoid; break-inside: avoid;">
           <tr>
             <td style="width: 45%;"></td>
             <td style="width: 55%; text-align: center;">
@@ -2593,9 +2628,10 @@ const ExportService = {
         </table>
 
         <!-- FOOTER SPBE -->
-        <div style="margin-top: 24px; padding-top: 8px; border-top: 1px dashed #999; font-size: 8pt; color: #444; display: flex; justify-content: space-between; align-items: center; font-family: Arial, sans-serif;">
+        <div style="margin-top: 18px; padding-top: 8px; border-top: 1px dashed #999; font-size: 8pt; color: #444; display: flex; justify-content: space-between; align-items: center; font-family: Arial, sans-serif;">
           <div>Dokumen ini telah ditandatangani secara elektronik menggunakan sertifikat elektronik yang diterbitkan oleh <b>BSrE BSSN</b>.</div>
           <div>Hal 1 dari 1</div>
+        </div>
         </div>
       </div>
     `;
@@ -2687,7 +2723,7 @@ const ExportService = {
         </table>
 
         <!-- PENGESAHAN KEPALA BADAN -->
-        <table style="width: 100%; border-collapse: collapse; margin-top: 14px;">
+        <table style="width: 100%; border-collapse: collapse; margin-top: 14px; page-break-inside: avoid; break-inside: avoid;">
           <tr>
             <td style="width: 50%;"></td>
             <td style="width: 50%; text-align: center;">
