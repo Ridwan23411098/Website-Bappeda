@@ -700,6 +700,12 @@ const Store = {
         this.state = JSON.parse(JSON.stringify(this.defaultState));
       }
 
+      // Pastikan tampilan awal kembali ke Mode Terang (Putih Bersih) sesuai preferensi standar portal
+      if (!this.state._themeResetLightV2) {
+        this.state.theme = 'light';
+        this.state._themeResetLightV2 = true;
+      }
+
       // Ensure official master data is always synchronized
       if (typeof BAPPEDA_DATA !== 'undefined') {
         if (!this.state.masterData) this.state.masterData = {};
