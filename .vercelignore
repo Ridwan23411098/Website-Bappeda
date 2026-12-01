@@ -1,0 +1,36 @@
+# ==============================================================================
+# SIP-KOMPETENSI — BAPPEDA PROVINSI LAMPUNG
+# Vercel Deployment Ignore List (Mencegah file internal/mentah diakses publik)
+# ==============================================================================
+
+# 1. Skrip Database & Migrasi SQL
+*.sql
+
+# 2. Skrip Pemrosesan Data Python & Node.js Internal
+*.py
+generate_full_sql.js
+temp_data.js
+test_all.js
+
+# 3. Dataset Mentah & Sumber Dokumen DUK
+duk_2026_raw.json
+Data Bappeda/
+
+# 4. File Prototipe Lama & Dokumentasi Internal
+prototype_*.html
+prototype bappeda.png
+*.md
+
+# 5. Source Code Mobile, Design System, Tooling & Environment
+mobile/
+design-system/
+scratch/
+.agents/
+.github/
+.git/
+node_modules/
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db

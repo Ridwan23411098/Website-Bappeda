@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>404 — Halaman Tidak Ditemukan | SIP-KOMPETENSI Bappeda Lampung</title>
+  <link rel="icon" type="image/png" href="/assets/logo-idp.png?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f0f4f8;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0b2545;
+      --accent: #0284c7;
+      --badge-bg: rgba(239, 68, 68, 0.1);
+      --badge-text: #dc2626;
+      --badge-border: rgba(239, 68, 68, 0.25);
+      --shadow: 0 20px 45px -12px rgba(11, 37, 69, 0.14);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --surface-subtle: #0f172a;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.18);
+      --primary: #38bdf8;
+      --accent: #38bdf8;
+      --badge-bg: rgba(248, 113, 113, 0.14);
+      --badge-text: #f87171;
+      --badge-border: rgba(248, 113, 113, 0.3);
+      --shadow: 0 24px 56px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      line-height: 1.5;
+    }
+
+    .error-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      max-width: 520px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .error-header {
+      background: linear-gradient(135deg, #0b2545 0%, #134074 100%);
+      color: #ffffff;
+      padding: 28px 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .error-header img {
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.3));
+    }
+
+    .org-kicker {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+    }
+
+    .org-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-top: 2px;
+      color: #ffffff;
+    }
+
+    .error-body {
+      padding: 32px 28px 28px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid var(--badge-border);
+      padding: 5px 14px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .error-code {
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .error-heading {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .error-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 150ms ease, filter 150ms ease;
+      border: none;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.28);
+    }
+
+    .btn-outline {
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .error-footer {
+      background: var(--surface-subtle);
+      border-top: 1px solid var(--border);
+      padding: 14px 24px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+  </style>
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('sip_kompetensi_bappeda_db_v4');
+        var theme = raw ? JSON.parse(raw).theme : null;
+        if (!theme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          theme = 'dark';
+        }
+        if (theme === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+
+<body>
+  <main class="error-card">
+    <div class="error-header">
+      <img src="/Gambar/Lambang%20Lampung.png" alt="Lambang Provinsi Lampung" onerror="this.src='/assets/logo-idp.png'">
+      <div class="org-kicker">Pemerintah Provinsi Lampung</div>
+      <div class="org-title">SIP-KOMPETENSI — Bappeda Provinsi Lampung</div>
+    </div>
+
+    <div class="error-body">
+      <div class="status-pill">HTTP 404 • Akses Ditolak / Tidak Ditemukan</div>
+      <div class="error-code">404</div>
+      <h1 class="error-heading">Halaman Tidak Tersedia</h1>
+      <p class="error-desc">
+        Tautan yang Anda tuju tidak ditemukan, telah dipindahkan, atau dibatasi untuk akses internal sistem kedinasan.
+      </p>
+
+      <div class="actions">
+        <a href="/" class="btn btn-primary">Kembali ke Portal Utama</a>
+        <a href="/tte-verif" class="btn btn-outline">Verifikasi TTE</a>
+      </div>
+    </div>
+
+    <div class="error-footer">
+      Sistem Informasi Pengembangan Kompetensi ASN &bull; Bappeda Provinsi Lampung
+    </div>
+  </main>
+</body>
+
+</html>
