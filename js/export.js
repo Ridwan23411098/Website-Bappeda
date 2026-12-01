@@ -2430,19 +2430,7 @@ const ExportService = {
           <table style="width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 9.5pt; page-break-inside: avoid; break-inside: avoid;">
             <tr style="page-break-inside: avoid; break-inside: avoid;">
               <td style="width: 50%; vertical-align: top; text-align: center; padding-right: 12px;">
-                <div>Mengetahui &amp; Menyetujui,</div>
-                <div style="font-weight: 700; margin-top: 2px;">${supervisor.title}</div>
-                <div style="height: 44px; display: flex; align-items: center; justify-content: center; font-size: 8.5pt; color: #555;">
-                  <i>(Tanda Tangan Elektronik Tersertifikasi)</i>
-                </div>
-                <div style="font-weight: 750; text-decoration: underline;">${supervisor.name}</div>
-                <div style="font-size: 8.5pt; margin-top: 2px; line-height: 1.35;">
-                  <div>${supervisor.pangkat}</div>
-                  <div style="white-space: nowrap;">NIP. ${supervisor.nip}</div>
-                </div>
-              </td>
-              <td style="width: 50%; vertical-align: top; text-align: center; padding-left: 12px;">
-                <div>Bandar Lampung, ${tanggalSurat}</div>
+                <div>&nbsp;</div>
                 <div style="font-weight: 700; margin-top: 2px;">Pegawai ASN yang Membuat Komitmen,</div>
                 <div style="height: 44px; display: flex; align-items: center; justify-content: center; font-size: 8.5pt; color: #555;">
                   <i>(Tanda Tangan Digital)</i>
@@ -2451,6 +2439,18 @@ const ExportService = {
                 <div style="font-size: 8.5pt; margin-top: 2px; line-height: 1.35;">
                   <div>${u.pangkat || 'Penata Tk. I (III/d)'}</div>
                   <div style="white-space: nowrap;">NIP. ${nipFormatted}</div>
+                </div>
+              </td>
+              <td style="width: 50%; vertical-align: top; text-align: center; padding-left: 12px;">
+                <div>Bandar Lampung, ${tanggalSurat}</div>
+                <div style="font-weight: 700; margin-top: 2px;">Mengetahui &amp; Menyetujui, ${supervisor.title}</div>
+                <div style="height: 44px; display: flex; align-items: center; justify-content: center; font-size: 8.5pt; color: #555;">
+                  <i>(Tanda Tangan Elektronik Tersertifikasi)</i>
+                </div>
+                <div style="font-weight: 750; text-decoration: underline;">${supervisor.name}</div>
+                <div style="font-size: 8.5pt; margin-top: 2px; line-height: 1.35;">
+                  <div>${supervisor.pangkat}</div>
+                  <div style="white-space: nowrap;">NIP. ${supervisor.nip}</div>
                 </div>
               </td>
             </tr>
