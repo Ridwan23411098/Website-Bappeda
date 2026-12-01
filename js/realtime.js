@@ -81,6 +81,9 @@ const RealtimeService = {
           .on('postgres_changes', { event: '*', schema: 'public', table: 'idp_programs' }, (payload) => {
             this.handleSupabaseChange('idp_programs', payload);
           })
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'action_plans' }, (payload) => {
+            this.handleSupabaseChange('action_plans', payload);
+          })
           .subscribe((status) => {
             const isSubscribed = status === 'SUBSCRIBED';
             this.isConnected = isSubscribed;
@@ -280,6 +283,15 @@ const RealtimeService = {
       }
     } else if (table === 'notifikasi' && payload.eventType === 'INSERT') {
       this.onNewNotification(payload.new);
+    } else if (table === 'action_plans') {
+      if (typeof Store !== 'undefined' && typeof Store.loadActionPlansFromCloud === 'function') {
+        Store.loadActionPlansFromCloud().then(() => {
+          if (typeof App !== 'undefined') {
+            if (typeof App.renderActionPlans === 'function') App.renderActionPlans();
+            if (typeof App.renderReviewPage === 'function') App.renderReviewPage();
+          }
+        });
+      }
     }
   },
 

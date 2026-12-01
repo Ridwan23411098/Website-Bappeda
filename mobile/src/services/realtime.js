@@ -24,6 +24,9 @@ class MobileRealtimeService {
         .on('postgres_changes', { event: '*', schema: 'public', table: 'idp_submissions' }, (payload) => {
           this.notifyListeners({ type: 'IDP_SUBMISSION_CHANGED', payload });
         })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'action_plans' }, (payload) => {
+          this.notifyListeners({ type: 'ACTION_PLAN_CHANGED', payload });
+        })
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifikasi' }, (payload) => {
           this.notifyListeners({ type: 'NEW_NOTIFICATION', payload: payload.new });
         })

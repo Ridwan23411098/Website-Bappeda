@@ -405,7 +405,7 @@
         if (isAgencyDecree && !rawNip && (!rawEmp || /ANANG|BAPPEDA|PIMPINAN/i.test(rawEmp))) {
           const { data: headRows } = await supabaseClient
             .from('pegawai')
-            .select('*')
+            .select('nip, nama, pangkat, jabatan, unit_kerja, role, updated_at')
             .eq('nip', '197507312000031002')
             .limit(1);
           const { count: approvedCount } = await supabaseClient
@@ -430,11 +430,11 @@
           }
         }
 
-        // 1. Cari pegawai berdasarkan NIP atau Nama
+        // 1. Cari pegawai berdasarkan NIP atau Nama (hanya kolom aman, tanpa password)
         if (rawNip) {
           const { data: pData } = await supabaseClient
             .from('pegawai')
-            .select('*')
+            .select('nip, nama, pangkat, jabatan, jenis_jabatan, unit_kerja, role, updated_at')
             .eq('nip', rawNip)
             .limit(1);
           if (pData && pData.length > 0) pegawai = pData[0];
@@ -443,7 +443,7 @@
           const firstTokens = cleanNameQuery.split(' ').slice(0, 2).join(' ');
           const { data: pData } = await supabaseClient
             .from('pegawai')
-            .select('*')
+            .select('nip, nama, pangkat, jabatan, jenis_jabatan, unit_kerja, role, updated_at')
             .ilike('nama', `%${firstTokens}%`)
             .limit(1);
           if (pData && pData.length > 0) pegawai = pData[0];

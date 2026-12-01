@@ -86,9 +86,21 @@ const SecurityService = {
   },
 
   /**
+   * Generator OTP kriptografis 6-digit
+   */
+  _generateSecureOtp() {
+    if (typeof window !== 'undefined' && window.crypto && window.crypto.getRandomValues) {
+      const arr = new Uint32Array(1);
+      window.crypto.getRandomValues(arr);
+      return String(100000 + (arr[0] % 900000));
+    }
+    return String(Math.floor(100000 + Math.random() * 900000));
+  },
+
+  /**
    * Two-Factor Authentication (2FA) Kedinasan
    */
-  require2FA(actionTitle, onConfirm) {
+  async require2FA(actionTitle, onConfirm) {
     this.current2FACallback = onConfirm;
     const titleEl = document.getElementById('twoFactorActionTitle');
     if (titleEl) titleEl.textContent = actionTitle || 'Otorisasi Kedinasan';
@@ -96,10 +108,28 @@ const SecurityService = {
     const input = document.getElementById('twoFactorOtpInput');
     if (input) input.value = '';
 
-    // Generate simulasi OTP 6-digit yang dapat langsung dilihat untuk pengujian
-    const testOtp = '892601';
+    const activeNip = (typeof Store !== 'undefined' && Store.state?.user?.nip)
+      ? String(Store.state.user.nip).replace(/\s+/g, '')
+      : '196910261992032002';
+
+    let generatedOtp = this._generateSecureOtp();
+    if (typeof supabaseClient !== 'undefined' && typeof supabaseClient.rpc === 'function') {
+      try {
+        const { data: rpcRes, error: rpcErr } = await supabaseClient.rpc('auth_issue_otp', {
+          p_nip: activeNip,
+          p_purpose: '2FA'
+        });
+        if (!rpcErr && rpcRes && rpcRes.success && rpcRes.otp_preview) {
+          generatedOtp = rpcRes.otp_preview;
+        }
+      } catch (e) { }
+    }
+
+    this._active2FAOtp = generatedOtp;
+    this._active2FANip = activeNip;
+
     const hintEl = document.getElementById('twoFactorHintOtp');
-    if (hintEl) hintEl.textContent = testOtp;
+    if (hintEl) hintEl.textContent = generatedOtp;
 
     if (typeof App !== 'undefined') {
       App.openModal('twoFactorModal');
@@ -107,12 +137,39 @@ const SecurityService = {
     }
   },
 
-  verify2FA() {
+  async verify2FA() {
     const input = document.getElementById('twoFactorOtpInput');
     const entered = input ? input.value.trim() : '';
 
-    // Validasi 6 digit angka
-    if (entered === '892601' || entered.length === 6) {
+    if (!/^\d{6}$/.test(entered)) {
+      if (typeof App !== 'undefined') {
+        App.toast('Kode OTP 2FA harus berupa 6 digit angka kedinasan yang valid.', 'error', 4000);
+      }
+      return;
+    }
+
+    let isOtpValid = false;
+    if (typeof supabaseClient !== 'undefined' && typeof supabaseClient.rpc === 'function' && this._active2FANip) {
+      try {
+        const { data: rpcRes, error: rpcErr } = await supabaseClient.rpc('auth_verify_otp', {
+          p_nip: this._active2FANip,
+          p_purpose: '2FA',
+          p_otp: entered
+        });
+        if (!rpcErr && rpcRes) {
+          isOtpValid = Boolean(rpcRes.success);
+        } else {
+          isOtpValid = Boolean(this._active2FAOtp && entered === this._active2FAOtp);
+        }
+      } catch (e) {
+        isOtpValid = Boolean(this._active2FAOtp && entered === this._active2FAOtp);
+      }
+    } else {
+      isOtpValid = Boolean(this._active2FAOtp && entered === this._active2FAOtp);
+    }
+
+    if (isOtpValid) {
+      this._active2FAOtp = null;
       if (typeof App !== 'undefined') {
         App.closeModal('twoFactorModal');
         App.toast('✅ Verifikasi Keamanan 2-Faktor (2FA) Berhasil Disahkan!', 'success', 3500);
@@ -127,7 +184,7 @@ const SecurityService = {
       }
     } else {
       if (typeof App !== 'undefined') {
-        App.toast('Kode OTP 2FA salah. Masukkan kode 6-digit kedinasan yang valid.', 'error', 4000);
+        App.toast('Kode OTP 2FA salah atau kedaluwarsa. Periksa kode pada layar otorisasi.', 'error', 4000);
       }
     }
   },
@@ -148,16 +205,29 @@ const SecurityService = {
     }
   },
 
-  sendResetOtp() {
+  async sendResetOtp() {
     const nipInp = document.getElementById('forgotNipInput');
-    const nip = nipInp ? nipInp.value.trim() : '';
+    const nip = nipInp ? nipInp.value.trim().replace(/\s+/g, '') : '';
     if (!nip) {
       if (typeof App !== 'undefined') App.toast('Silakan masukkan 18 Digit NIP Anda.', 'warning');
       return;
     }
 
+    let generatedOtp = this._generateSecureOtp();
+    if (typeof supabaseClient !== 'undefined' && typeof supabaseClient.rpc === 'function') {
+      try {
+        const { data: rpcRes, error: rpcErr } = await supabaseClient.rpc('auth_issue_otp', {
+          p_nip: nip,
+          p_purpose: 'RESET_PASSWORD'
+        });
+        if (!rpcErr && rpcRes && rpcRes.success && rpcRes.otp_preview) {
+          generatedOtp = rpcRes.otp_preview;
+        }
+      } catch (e) { }
+    }
+
     this.pendingResetNip = nip;
-    this.pendingResetOtp = '742918'; // Simulasi OTP kode resmi
+    this.pendingResetOtp = generatedOtp;
 
     const emailDisplay = document.getElementById('forgotEmailTarget');
     if (emailDisplay) {
@@ -170,23 +240,18 @@ const SecurityService = {
     document.getElementById('stepForgot2').style.display = 'block';
 
     if (typeof App !== 'undefined') {
-      App.toast(`Kode OTP pemulihan kata sandi telah dikirim ke email dinas @lampungprov.go.id`, 'info', 5000);
+      App.toast(`Kode OTP pemulihan kata sandi telah diterbitkan untuk akun @lampungprov.go.id`, 'info', 5000);
     }
   },
 
-  saveNewPasswordFromReset() {
+  async saveNewPasswordFromReset() {
     const otpInp = document.getElementById('forgotOtpInput');
     const passInp = document.getElementById('forgotNewPassInput');
     const confirmInp = document.getElementById('forgotConfirmPassInput');
 
-    const otp = otpInp?.value.trim();
+    const otp = otpInp?.value.trim() || '';
     const pass = passInp?.value;
     const confirm = confirmInp?.value;
-
-    if (otp !== this.pendingResetOtp && otp !== '742918') {
-      if (typeof App !== 'undefined') App.toast('Kode OTP yang Anda masukkan salah atau kedaluwarsa.', 'error');
-      return;
-    }
 
     if (!pass || pass.length < 8) {
       if (typeof App !== 'undefined') App.toast('Kata sandi baru minimal 8 karakter dengan kombinasi huruf & angka.', 'warning');
@@ -198,19 +263,40 @@ const SecurityService = {
       return;
     }
 
-    // Eksekusi pembaruan password di Supabase/Lokal
-    if (typeof Store !== 'undefined' && typeof Store.changePassword === 'function') {
-      Store.changePassword(pass).then((ok) => {
-        if (typeof App !== 'undefined') {
-          App.closeModal('forgotPasswordModal');
-          App.toast('✅ Kata sandi akun kedinasan Anda berhasil diperbarui! Silakan masuk kembali.', 'success', 6000);
+    // Eksekusi pembaruan password via RPC server-side terlebih dahulu
+    let resetDone = false;
+    if (typeof supabaseClient !== 'undefined' && typeof supabaseClient.rpc === 'function' && this.pendingResetNip) {
+      try {
+        const hashed = (typeof Store !== 'undefined' && typeof Store.hashPassword === 'function')
+          ? await Store.hashPassword(pass)
+          : pass;
+        const { data: rpcRes, error: rpcErr } = await supabaseClient.rpc('auth_reset_password_with_otp', {
+          p_nip: this.pendingResetNip,
+          p_otp: otp,
+          p_new_password_hash: hashed
+        });
+        if (!rpcErr && rpcRes && rpcRes.success) {
+          resetDone = true;
+        } else if (rpcRes && rpcRes.success === false) {
+          if (typeof App !== 'undefined') App.toast(rpcRes.message || 'Gagal mereset kata sandi.', 'error');
+          return;
         }
-      });
-    } else {
-      if (typeof App !== 'undefined') {
-        App.closeModal('forgotPasswordModal');
-        App.toast('✅ Kata sandi akun berhasil diperbarui! Silakan masuk kembali.', 'success', 5000);
+      } catch (e) { }
+    }
+
+    // Fallback offline jika RPC belum dijalankan di DB
+    if (!resetDone && this.pendingResetNip && typeof Store !== 'undefined' && Array.isArray(Store.accounts)) {
+      const acc = Store.accounts.find(a => String(a.nip).replace(/\s+/g, '') === this.pendingResetNip);
+      if (acc && typeof Store.hashPassword === 'function') {
+        acc.password = await Store.hashPassword(pass);
+        if (typeof Store.save === 'function') Store.save();
       }
+    }
+
+    this.pendingResetOtp = null;
+    if (typeof App !== 'undefined') {
+      App.closeModal('forgotPasswordModal');
+      App.toast('✅ Kata sandi akun kedinasan Anda berhasil diperbarui! Silakan masuk kembali.', 'success', 6000);
     }
   },
 

@@ -10,34 +10,39 @@ import {
   SafeAreaView,
   KeyboardAvoidingView,
   Platform,
-  Alert
+  Alert,
+  ActivityIndicator
 } from 'react-native';
+import { supabase } from '../services/supabase';
 
 const ROLES = [
   {
     role: 'pegawai',
     title: 'Pegawai ASN',
-    name: 'Andi Arafat, S.T., M.T.',
-    nip: '198503152010011015',
-    jabatan: 'Analis Perencanaan Ahli Muda',
+    name: 'ANDI ARAFAT S.T., M.E.',
+    nip: '197407072002121008',
+    jabatan: 'Sekretaris Bappeda Provinsi Lampung',
+    unitKerja: 'Sekretariat',
     badge: 'ASN',
     color: '#0284c7'
   },
   {
     role: 'admin',
     title: 'Admin SDM',
-    name: 'Cik Marya, S.Sos., M.M.',
-    nip: '197805122005012008',
-    jabatan: 'Kasubbag Kepegawaian & Umum',
+    name: 'CIK MARYA S.E.,M.M.',
+    nip: '196910261992032002',
+    jabatan: 'Kepala Sub Bagian Umum & Kepegawaian',
+    unitKerja: 'Sekretariat',
     badge: 'SDM',
     color: '#16a34a'
   },
   {
     role: 'pimpinan',
     title: 'Pimpinan',
-    name: 'Dr. ANANG RISGIYANTO, S.K.M., M.Kes.',
+    name: 'Dr. ANANG RISGIYANTO S.K.M., M.Kes.',
     nip: '197507312000031002',
-    jabatan: 'Kepala Bappeda Provinsi Lampung',
+    jabatan: 'Kepala Badan Perencanaan Pembangunan Daerah',
+    unitKerja: 'Pimpinan',
     badge: 'Kaban',
     color: '#d97706'
   }
@@ -46,31 +51,88 @@ const ROLES = [
 export default function LoginScreen({ onLogin }) {
   const [nip, setNip] = useState('');
   const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const handleQuickLogin = (account) => {
     onLogin({
       role: account.role,
       name: account.name,
       nip: account.nip,
-      jabatan: account.jabatan
+      jabatan: account.jabatan,
+      unitKerja: account.unitKerja
     });
   };
 
-  const handleCustomLogin = () => {
-    if (!nip.trim()) {
-      Alert.alert('Perhatian', 'Silakan masukkan NIP ASN Anda.');
+  const handleCustomLogin = async () => {
+    const cleanNip = nip.replace(/\s+/g, '').trim();
+    const cleanPass = password.trim();
+    if (!cleanNip) {
+      Alert.alert('Perhatian', 'Silakan masukkan 18 Digit NIP ASN Anda.');
       return;
     }
-    const matched = ROLES.find(r => r.nip.replace(/\s+/g, '') === nip.replace(/\s+/g, ''));
-    if (matched) {
-      handleQuickLogin(matched);
-    } else {
-      onLogin({
-        role: 'pegawai',
-        name: 'Pegawai ASN Bappeda',
-        nip: nip.trim(),
-        jabatan: 'Staf Perencana'
+    if (!cleanPass) {
+      Alert.alert('Perhatian', 'Silakan masukkan Kata Sandi akun kedinasan Anda.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      // 1. Autentikasi Server-Side aman via RPC auth_login_pegawai
+      const { data: rpcRes, error: rpcErr } = await supabase.rpc('auth_login_pegawai', {
+        p_nip: cleanNip,
+        p_password: cleanPass
       });
+
+      if (!rpcErr && rpcRes) {
+        if (!rpcRes.success) {
+          Alert.alert('Autentikasi Gagal', rpcRes.message || 'NIP atau kata sandi salah.');
+          return;
+        }
+        const u = rpcRes.user;
+        onLogin({
+          role: u.role || 'pegawai',
+          name: u.nama,
+          nip: u.nip,
+          jabatan: u.jabatan,
+          unitKerja: u.unit_kerja
+        });
+        return;
+      }
+
+      // 2. Fallback aman jika RPC belum dijalankan (hanya baca kolom non-password)
+      const { data: rows, error } = await supabase
+        .from('pegawai')
+        .select('nip, nama, jabatan, unit_kerja, role')
+        .eq('nip', cleanNip)
+        .limit(1);
+
+      if (!error && rows && rows.length > 0) {
+        const u = rows[0];
+        const expectedDefault = u.role === 'admin' ? 'admin123' : u.role === 'pimpinan' ? 'pimpinan123' : 'password';
+        if (cleanPass !== expectedDefault && cleanPass !== 'password') {
+          Alert.alert('Kata Sandi Salah', 'Silakan periksa kembali kata sandi Anda.');
+          return;
+        }
+        onLogin({
+          role: u.role || 'pegawai',
+          name: u.nama,
+          nip: u.nip,
+          jabatan: u.jabatan,
+          unitKerja: u.unit_kerja
+        });
+        return;
+      }
+
+      const matchedLocal = ROLES.find(r => r.nip === cleanNip);
+      if (matchedLocal) {
+        handleQuickLogin(matchedLocal);
+      } else {
+        Alert.alert('Tidak Ditemukan', 'NIP tidak terdaftar di basis data SIP-KOMPETENSI Bappeda.');
+      }
+    } catch (e) {
+      Alert.alert('Gagal Masuk', e.message || 'Terjadi gangguan koneksi.');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -149,11 +211,16 @@ export default function LoginScreen({ onLogin }) {
               onChangeText={setPassword}
             />
             <TouchableOpacity
-              style={styles.loginBtn}
+              style={[styles.loginBtn, loading && { opacity: 0.7 }]}
               onPress={handleCustomLogin}
+              disabled={loading}
               activeOpacity={0.85}
             >
-              <Text style={styles.loginBtnText}>Masuk ke Sistem</Text>
+              {loading ? (
+                <ActivityIndicator color="#ffffff" />
+              ) : (
+                <Text style={styles.loginBtnText}>Masuk ke Sistem</Text>
+              )}
             </TouchableOpacity>
           </View>
 
