@@ -393,7 +393,9 @@ const App = {
       Store.syncVerificationsFromSupabase().then(() => {
         if (Store.state.activePage === 'averif') App.renderAdminVerification();
         if (Store.state.activePage === 'adash') App.renderAdminDashboard();
-        if (Store.state.activePage === 'pdash') App.renderPimpinanDashboard();
+        if (Store.state.activePage === 'pdash') {
+          if (typeof App.renderExecutiveDashboard === 'function') App.renderExecutiveDashboard();
+        }
       });
     }
 

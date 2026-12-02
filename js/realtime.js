@@ -266,7 +266,7 @@ const RealtimeService = {
           if (typeof App !== 'undefined') {
             if (typeof App.renderVerificationsTable === 'function') App.renderVerificationsTable();
             if (typeof App.renderAdminDashboard === 'function') App.renderAdminDashboard();
-            if (typeof App.renderPimpinanDashboard === 'function') App.renderPimpinanDashboard();
+            if (typeof App.renderExecutiveDashboard === 'function') App.renderExecutiveDashboard();
           }
         });
       }
