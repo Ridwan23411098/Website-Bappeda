@@ -1,7 +1,7 @@
 // SIP-KOMPETENSI — Bappeda Provinsi Lampung
 // Service Worker for PWA & Background Push Notifications
 
-const CACHE_NAME = 'sip-bappeda-qa-v44';
+const CACHE_NAME = 'sip-bappeda-bugfix-v45';
 
 self.addEventListener('install', event => {
   self.skipWaiting();

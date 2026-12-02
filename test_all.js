@@ -218,6 +218,29 @@ async function runSuite() {
     assert(fs.readFileSync('mobile/src/screens/VerificationScreen.js', 'utf-8').includes("from('action_plans')"));
   });
 
+  await test('Isolasi Rencana Aksi, Reset Sesi, XSS Escaping & Fallback Aman', () => {
+    const storeCode = fs.readFileSync('js/store.js', 'utf-8');
+    const appCode = fs.readFileSync('js/app.js', 'utf-8');
+    const exportCode = fs.readFileSync('js/export.js', 'utf-8');
+
+    assert(!storeCode.includes('Rizky Aditya Pratama'), 'Dummy Rizky Aditya masih ada di js/store.js');
+    assert(!storeCode.includes('198701012010011001'), 'Dummy NIP 198701012010011001 masih ada di js/store.js');
+    assert(!appCode.includes('Rizky Aditya Pratama'), 'Dummy Rizky Aditya masih ada di js/app.js');
+    assert(!exportCode.includes('Rizky Aditya Pratama'), 'Dummy Rizky Aditya masih ada di js/export.js');
+    assert(!storeCode.includes(".select('password"), 'Query langsung ke kolom pegawai.password masih ada di js/store.js');
+    assert(!appCode.includes('sha256:${Math.random()'), 'Hash SHA-256 palsu (Math.random) masih ada di js/app.js');
+    assert(appCode.includes('esc(val)'), 'Helper sanitasi App.esc belum tersedia di js/app.js');
+
+    const otherPlans = Store.getActionPlans('199999999999999999');
+    assert.strictEqual(otherPlans.length, 0, 'getActionPlans membocorkan data pegawai lain untuk NIP tanpa rencana aksi');
+
+    Store.state.idpState.programs.push({ id: 999, topik: 'Test Program' });
+    Store.logoutSession();
+    assert.strictEqual(Store.state.idpState.programs.length, 0, 'logoutSession tidak mereset idpState.programs');
+    assert.strictEqual(Store.state.notifications.length, 0, 'logoutSession tidak mereset notifications');
+    assert(!SecurityService.sanitize('<img src=x onerror=alert(1)>').includes('<img'), 'Sanitasi XSS gagal memblokir tag HTML');
+  });
+
   // 6. OPSIONAL: VERIFIKASI LIVE CLOUD (--cloud)
   if (process.argv.includes('--cloud')) {
     console.log('\n6. Uji Status Live Cloud (Vercel Hosting & Supabase Security)');

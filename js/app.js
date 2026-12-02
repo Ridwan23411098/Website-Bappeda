@@ -72,6 +72,19 @@ const NAV_CONFIG = {
 };
 
 const App = {
+  esc(val) {
+    const s = val == null ? '' : String(val);
+    if (typeof SecurityService !== 'undefined' && typeof SecurityService.sanitize === 'function') {
+      return SecurityService.sanitize(s);
+    }
+    return s
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#x27;');
+  },
+
   init() {
     this.applyTheme(Store.state.theme || 'light');
     this.bindGlobalEvents();
@@ -2002,15 +2015,15 @@ const App = {
         return `
           <tr>
             <td>${idx + 1}</td>
-            <td class="font-semibold">${p.kompetensi}</td>
-            <td><span class="badge badge-blue">${p.metode}</span></td>
-            <td>${p.topik}</td>
-            <td>${p.jenisDiklat || '-'}</td>
-            <td><b>${p.jp}</b> JP</td>
-            <td>${p.penyelenggara}</td>
-            <td>${p.periode}</td>
+            <td class="font-semibold">${this.esc(p.kompetensi)}</td>
+            <td><span class="badge badge-blue">${this.esc(p.metode)}</span></td>
+            <td>${this.esc(p.topik)}</td>
+            <td>${this.esc(p.jenisDiklat || '-')}</td>
+            <td><b>${parseInt(p.jp) || 0}</b> JP</td>
+            <td>${this.esc(p.penyelenggara)}</td>
+            <td>${this.esc(p.periode)}</td>
             <td>Rp${(p.estimasi || 0).toLocaleString('id-ID')}</td>
-            <td><span class="badge ${badgeCls}">${p.status}</span></td>
+            <td><span class="badge ${badgeCls}">${this.esc(p.status)}</span></td>
             <td>
               <div style="display: flex; gap: 6px; align-items: center; white-space: nowrap;">
                 ${p.status !== 'Terlaksana' ? `
@@ -2101,7 +2114,7 @@ const App = {
     const tbody = document.getElementById('idpFollowUpTableBody');
     if (!tbody) return;
 
-    const currentNip = Store.state.user?.nip || '198701012010011001';
+    const currentNip = Store.state.user?.nip || '197407072002121008';
     const plans = Store.getActionPlans ? Store.getActionPlans(currentNip) : (Store.state.actionPlans || []);
 
     const tuntasCount = plans.filter(p => p.status === 'Tuntas Terealisasi').length;
@@ -2148,7 +2161,7 @@ const App = {
               ${getIcon('FileText', 11)} Lihat Bukti
             </button>
             ${isApproved
-              ? `<span class="badge badge-success" style="font-size: 9.5px; padding: 1px 6px;" title="Disahkan resmi oleh ${p.namaVerifikator || 'Atasan'}">✓ Disahkan</span>`
+              ? `<span class="badge badge-success" style="font-size: 9.5px; padding: 1px 6px;" title="Disahkan resmi oleh ${this.esc(p.namaVerifikator || 'Atasan')}">✓ Disahkan</span>`
               : isNeedsRevision
               ? `<span class="badge badge-danger" style="font-size: 9.5px; padding: 1px 6px;" title="Perlu perbaikan bukti">⚠️ Revisi</span>`
               : `<span class="badge badge-warning" style="font-size: 9.5px; padding: 1px 6px;" title="Menunggu validasi atasan">⏳ Menunggu</span>`}
@@ -2165,18 +2178,18 @@ const App = {
       return `
         <tr style="font-size: 11px;">
           <td style="text-align: center; font-size: 11px;">${idx + 1}</td>
-          <td style="font-weight: 600; max-width: 170px; white-space: normal; line-height: 1.35; font-size: 11px;">${p.program}</td>
+          <td style="font-weight: 600; max-width: 170px; white-space: normal; line-height: 1.35; font-size: 11px;">${this.esc(p.program)}</td>
           <td style="max-width: 220px; white-space: normal; line-height: 1.35; font-size: 11px;">
-            <div style="font-weight: 650; color: var(--color-text-primary); font-size: 11px;">${p.rencanaAksi}</div>
-            ${p.evaluasiAtasan ? `<div style="font-size: 10.5px; color: var(--color-text-muted); margin-top: 2px; font-style: italic;">Atasan: "${p.evaluasiAtasan}"</div>` : ''}
+            <div style="font-weight: 650; color: var(--color-text-primary); font-size: 11px;">${this.esc(p.rencanaAksi)}</div>
+            ${p.evaluasiAtasan ? `<div style="font-size: 10.5px; color: var(--color-text-muted); margin-top: 2px; font-style: italic;">Atasan: "${this.esc(p.evaluasiAtasan)}"</div>` : ''}
           </td>
           <td style="max-width: 170px; white-space: normal; font-size: 11px; line-height: 1.35;">
-            <span style="font-weight: 650; color: var(--color-primary);">${p.outputKonkret}</span>
+            <span style="font-weight: 650; color: var(--color-primary);">${this.esc(p.outputKonkret)}</span>
             ${evidenceHtml}
           </td>
-          <td style="text-align: center; white-space: nowrap; font-size: 11px;">${p.targetWaktu}</td>
-          <td style="font-size: 11px; max-width: 150px; white-space: normal; color: var(--color-text-secondary); line-height: 1.3;">${p.unitKerja || 'Bappeda'}</td>
-          <td style="text-align: center;"><span class="badge ${badgeCls}" style="font-size: 10px; padding: 2px 7px;">${p.status}</span></td>
+          <td style="text-align: center; white-space: nowrap; font-size: 11px;">${this.esc(p.targetWaktu)}</td>
+          <td style="font-size: 11px; max-width: 150px; white-space: normal; color: var(--color-text-secondary); line-height: 1.3;">${this.esc(p.unitKerja || 'Bappeda')}</td>
+          <td style="text-align: center;"><span class="badge ${badgeCls}" style="font-size: 10px; padding: 2px 7px;">${this.esc(p.status)}</span></td>
           <td style="text-align: center; white-space: nowrap;">
             <div style="display: flex; gap: 5px; justify-content: center; align-items: center;">
               <button type="button" class="btn-action-edit" title="Edit Rencana Aksi" onclick="App.openAddActionPlanModal(${p.id})">
@@ -2631,31 +2644,66 @@ const App = {
   openExecutiveFollowUpModal() {
     const tbody = document.getElementById('executiveFollowUpTableBody');
     if (tbody) {
-      const sampleAsnFollowUps = [
-        { nama: 'Rizky Aditya Pratama, S.Kom., M.Si.', nip: '19870101 201001 1 001', bidang: 'PPE', program: 'Pelatihan Data Science & PowerBI', aksi: 'Pembangunan Dashboard Interaktif Indikator Makro Ekonomi Bappeda', target: 'Tw II 2026', status: 'Tuntas Terealisasi' },
-        { nama: 'Siti Rahma, S.E., M.E.', nip: '19890102 201101 2 002', bidang: 'PPE', program: 'Service Excellence dalam Perencanaan (Coaching)', aksi: 'Penyusunan SOP Desk Konsultasi Perencanaan Dokumen Renstra OPD', target: 'Tw IV 2026', status: 'Sedang Berjalan' },
-        { nama: 'Budi Santoso, S.T., M.Eng.', nip: '19850315 200902 1 003', bidang: 'IPW', program: 'GIS Spasial & Analisis Tata Ruang', aksi: 'Pemetaan WebGIS Infrastruktur Strategis Daerah Lampung Berbasis Cloud', target: 'Tw II 2026', status: 'Tuntas Terealisasi' },
-        { nama: 'Dra. Ratna Juwita, M.Si.', nip: '19780512 200212 2 001', bidang: 'PMM', program: 'Bimtek Penanggulangan Stunting & Kemiskinan Ekstrem', aksi: 'Penyusunan Matriks Monitoring Intervensi Terpadu Stunting Lintas Perangkat Daerah', target: 'Tw I 2026', status: 'Tuntas Terealisasi' },
-        { nama: 'Ahmad Fauzi, S.E., Ak.', nip: '19900820 201403 1 002', bidang: 'Sekretariat', program: 'Pelatihan Pengelolaan Keuangan & Aset SPBE', aksi: 'Digitalisasi Pengarsipan SPJ & Register Aset Kantor Berbasis Barcode', target: 'Tw III 2026', status: 'Sedang Berjalan' },
-        { nama: 'Ir. Hendra Wijaya, M.M.', nip: '19791104 200501 1 008', bidang: 'PSDA', program: 'Analisis Rantai Pasok Pangan & Inflasi Daerah', aksi: 'Sistem Informasi Pemantauan Neraca Komoditas Pangan Pokok Provinsi Lampung', target: 'Tw II 2026', status: 'Tuntas Terealisasi' }
-      ];
+      const activeYear = Number(Store.getActiveYear()) || 2026;
+      const employees = Array.isArray(Store.state.employees) ? Store.state.employees : [];
+      const plans = (Array.isArray(Store.state.actionPlans) ? Store.state.actionPlans : [])
+        .filter(p => !p.tahun || Number(p.tahun) === activeYear);
 
-      tbody.innerHTML = sampleAsnFollowUps.map((item, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td>
-            <div style="font-weight: 700; color: var(--color-text-primary);">${item.nama}</div>
-            <div style="font-size: 11px; color: var(--color-text-muted);">NIP. ${item.nip}</div>
-          </td>
-          <td><span class="badge badge-blue">${item.bidang}</span></td>
-          <td style="max-width: 180px; white-space: normal; font-size: 12px;">${item.program}</td>
-          <td style="max-width: 220px; white-space: normal; font-size: 12px; font-weight: 600; color: #1e3a8a;">${item.aksi}</td>
-          <td style="text-align: center; white-space: nowrap; font-size: 11.5px;">${item.target}</td>
-          <td style="text-align: center;">
-            <span class="badge ${item.status === 'Tuntas Terealisasi' ? 'badge-success' : 'badge-warning'}">${item.status}</span>
-          </td>
-        </tr>
-      `).join('');
+      const shortenUnit = (unitStr) => {
+        const u = String(unitStr || '').toLowerCase();
+        if (u.includes('sekretariat')) return 'Sekretariat';
+        if (u.includes('makro') || u.includes('ppe') || u.includes('pmpe')) return 'PMPE';
+        if (u.includes('pemerintahan') || u.includes('pmm')) return 'PMM';
+        if (u.includes('perekonomian') || u.includes('psda')) return 'PSDA';
+        if (u.includes('infrastruktur') || u.includes('ipw')) return 'IPW';
+        if (u.includes('riset') || u.includes('brida')) return 'Riset/Inovasi';
+        return unitStr ? String(unitStr).slice(0, 18) : 'Bappeda';
+      };
+
+      const rows = plans.map(ap => {
+        const cleanNip = String(ap.nip || '').replace(/[^0-9]/g, '');
+        const emp = employees.find(e => String(e.nip || '').replace(/[^0-9]/g, '') === cleanNip);
+        const rawNip = emp?.nip || ap.nip || '-';
+        const fmtNip = String(rawNip).length === 18
+          ? `${rawNip.slice(0, 8)} ${rawNip.slice(8, 14)} ${rawNip.slice(14, 15)} ${rawNip.slice(15)}`
+          : rawNip;
+        return {
+          nama: ap.pegawai || emp?.nama || 'Pegawai ASN Bappeda',
+          nip: fmtNip,
+          bidang: shortenUnit(ap.unitKerja || emp?.unit),
+          program: ap.program || ap.kompetensi || '-',
+          aksi: ap.rencanaAksi || ap.outputKonkret || '-',
+          target: ap.targetWaktu || `Tahun ${activeYear}`,
+          status: ap.status || 'Direncanakan'
+        };
+      });
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 28px; color: var(--color-text-muted);">
+              Belum ada data rencana aksi tindak lanjut pegawai ASN untuk Tahun Anggaran ${activeYear}.
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = rows.map((item, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>
+              <div style="font-weight: 700; color: var(--color-text-primary);">${this.esc(item.nama)}</div>
+              <div style="font-size: 11px; color: var(--color-text-muted);">NIP. ${this.esc(item.nip)}</div>
+            </td>
+            <td><span class="badge badge-blue">${this.esc(item.bidang)}</span></td>
+            <td style="max-width: 180px; white-space: normal; font-size: 12px;">${this.esc(item.program)}</td>
+            <td style="max-width: 220px; white-space: normal; font-size: 12px; font-weight: 600; color: #1e3a8a;">${this.esc(item.aksi)}</td>
+            <td style="text-align: center; white-space: nowrap; font-size: 11.5px;">${this.esc(item.target)}</td>
+            <td style="text-align: center;">
+              <span class="badge ${item.status === 'Tuntas Terealisasi' ? 'badge-success' : 'badge-warning'}">${this.esc(item.status)}</span>
+            </td>
+          </tr>
+        `).join('');
+      }
     }
 
     this.openModal('executiveFollowUpModal');
@@ -4315,7 +4363,7 @@ const App = {
     if (conditionalKonseling) conditionalKonseling.style.display = metode.includes('Konseling') ? 'block' : 'none';
   },
 
-  saveProgramForm() {
+  async saveProgramForm() {
     const id = document.getElementById('formProgramId').value;
     const topikInput = document.getElementById('progTopik');
     const topik = (topikInput ? topikInput.value : '').trim();
@@ -4373,11 +4421,15 @@ const App = {
     };
 
     if (id) {
-      Store.updateProgram(parseInt(id), data);
+      await Store.updateProgram(parseInt(id), data);
       App.toast('Program pengembangan berhasil diperbarui di Cloud Database', 'success');
     } else {
-      Store.addProgram(data);
-      App.toast('Program pengembangan berhasil disimpan ke Cloud Database', 'success');
+      const res = await Store.addProgram(data);
+      if (res && res.ok === false) {
+        App.toast('Program tersimpan lokal, namun sinkronisasi Cloud gagal. Silakan cek koneksi.', 'warning');
+      } else {
+        App.toast('Program pengembangan berhasil disimpan ke Cloud Database', 'success');
+      }
     }
 
     this.closeModal('programModal');
@@ -4388,9 +4440,13 @@ const App = {
     this.confirmAction(
       'Hapus Program Pengembangan',
       'Apakah Anda yakin ingin menghapus program pengembangan ini dari formulir IDP resmi Anda?',
-      () => {
-        Store.deleteProgram(id);
-        App.toast('Program pengembangan berhasil dihapus dari Cloud Database', 'success');
+      async () => {
+        const res = await Store.deleteProgram(id);
+        if (res && res.ok === false) {
+          App.toast('Program dihapus lokal, namun gagal menghapus di Cloud Database.', 'warning');
+        } else {
+          App.toast('Program pengembangan berhasil dihapus dari Cloud Database', 'success');
+        }
         App.renderIdpSaya();
       }
     );
@@ -5011,8 +5067,8 @@ const App = {
         `;
       }
     } else {
-      const pegawai = metadata.pegawai || Store.state.user?.name || 'Rizky Aditya Pratama, S.Kom., M.Si.';
-      const nip = metadata.nip || Store.state.user?.nip || '198701012010011001';
+      const pegawai = metadata.pegawai || Store.state.user?.name || 'ANDI ARAFAT S.T., M.E.';
+      const nip = metadata.nip || Store.state.user?.nip || '197407072002121008';
       const jabatan = metadata.jabatan || 'Penata Muda Tk. I (III/b) • Analis Perencanaan Ahli Muda';
       const unit = metadata.unit || 'Bidang Perencanaan Makro & Evaluasi Pembangunan Bappeda';
       const pelatihan = metadata.pelatihan || 'Pelatihan Analisis Data Perencanaan Pembangunan dengan Python & PowerBI';
@@ -5411,18 +5467,18 @@ const App = {
         <tr id="verif-row-${v.id}">
           <td>
             <div class="table-user-cell">
-              <div class="table-user-avatar">${initials}</div>
+              <div class="table-user-avatar">${this.esc(initials)}</div>
               <div class="table-user-info">
-                <div class="name">${name}</div>
-                <div class="sub">${v.nip || '-'}</div>
+                <div class="name">${this.esc(name)}</div>
+                <div class="sub">${this.esc(v.nip || '-')}</div>
               </div>
             </div>
           </td>
-          <td>${v.jabatan || '-'}</td>
-          <td>${v.targetKarier || ('Pengembangan ' + Store.getActiveYear())}</td>
+          <td>${this.esc(v.jabatan || '-')}</td>
+          <td>${this.esc(v.targetKarier || ('Pengembangan ' + Store.getActiveYear()))}</td>
           <td><b>${v.programCount || 1}</b> Program (${totalJp} JP)</td>
-          <td>${v.pengajuan || 'Hari Ini'}</td>
-          <td><span class="badge ${badgeCls}">${v.status || 'Diajukan ke Atasan'}</span></td>
+          <td>${this.esc(v.pengajuan || 'Hari Ini')}</td>
+          <td><span class="badge ${badgeCls}">${this.esc(v.status || 'Diajukan ke Atasan')}</span></td>
           <td>
             <button class="btn btn-primary btn-sm" onclick="App.openReviewVerificationDrawer(${v.id})" style="display: flex; align-items: center; gap: 6px;">
               ${typeof getIcon === 'function' ? getIcon('ShieldCheck', 14) : ''} Review
@@ -5513,7 +5569,7 @@ const App = {
         return pNip === cleanTargetNip || (!cleanTargetNip && ap.pegawai === item.pegawai);
       });
 
-      const displayPlans = empPlans.length > 0 ? empPlans : allPlans.slice(0, 2);
+      const displayPlans = empPlans;
       if (planCountEl) planCountEl.textContent = `${displayPlans.length} Komitmen Aksi`;
 
       if (displayPlans.length === 0) {
@@ -5528,13 +5584,13 @@ const App = {
             <div style="padding: 10px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 8px;">
               <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
                 <div style="flex: 1;">
-                  <div style="font-size: 11.5px; font-weight: 750; color: #0b2545;">${ap.rencanaAksi}</div>
+                  <div style="font-size: 11.5px; font-weight: 750; color: #0b2545;">${this.esc(ap.rencanaAksi)}</div>
                   <div style="font-size: 10.5px; color: #64748b; margin-top: 3px;">
-                    <b>Wujud Produk:</b> <span style="color: #1e3a8a; font-weight: 650;">${ap.outputKonkret}</span> • Target: ${ap.targetWaktu || '2026'}
+                    <b>Wujud Produk:</b> <span style="color: #1e3a8a; font-weight: 650;">${this.esc(ap.outputKonkret)}</span> • Target: ${this.esc(ap.targetWaktu || String(Store.getActiveYear()))}
                   </div>
                   ${ap.buktiTindakLanjut && ap.buktiTindakLanjut !== '-' ? `
                     <div style="font-size: 10.5px; color: #0284c7; margin-top: 4px; display: flex; align-items: center; gap: 4px;">
-                      📄 Bukti Fisik: <b>${ap.namaFileBukti || ap.buktiTindakLanjut}</b>
+                      📄 Bukti Fisik: <b>${this.esc(ap.namaFileBukti || ap.buktiTindakLanjut)}</b>
                     </div>
                   ` : ''}
                 </div>
@@ -5560,13 +5616,17 @@ const App = {
     const note = document.getElementById('verifNotesInput').value;
     const v = (Store.state.verifications || []).find(x => x.id === id);
 
-    const executeApproval = () => {
-      Store.approveIdp(id, note || 'Disetujui tanpa catatan perbaikan.', newStatus);
+    const executeApproval = async () => {
+      const res = await Store.approveIdp(id, note || 'Disetujui tanpa catatan perbaikan.', newStatus);
       if (typeof AuditService !== 'undefined') {
         AuditService.log('Verifikasi', `Verifikasi Dokumen IDP (${newStatus})`, `Menyetujui IDP pegawai ${v?.pegawai || 'ASN'} dengan status ${newStatus}. Catatan: ${note || 'Sesuai standar'}. Otorisasi 2FA Sah.`, 'Sukses');
       }
       this.closeDrawer('reviewDrawer');
-      App.toast(`✅ IDP Pegawai resmi disahkan (${newStatus}) dengan otorisasi 2-Faktor (2FA).`, 'success');
+      if (res && res.ok === false) {
+        App.toast(`Status IDP (${newStatus}) tersimpan lokal, namun sinkronisasi Cloud gagal.`, 'warning');
+      } else {
+        App.toast(`✅ IDP Pegawai resmi disahkan (${newStatus}) dengan otorisasi 2-Faktor (2FA).`, 'success');
+      }
       this.renderAdminVerification();
     };
 
@@ -5582,7 +5642,7 @@ const App = {
     this.openModal('revisionReasonModal');
   },
 
-  submitRevisionRequest() {
+  async submitRevisionRequest() {
     const id = parseInt(document.getElementById('revisionVerifId').value);
     const reason = document.getElementById('revisionReasonInput').value;
     if (!reason) {
@@ -5591,13 +5651,17 @@ const App = {
     }
 
     const v = (Store.state.verifications || []).find(x => x.id === id);
-    Store.rejectIdp(id, reason);
+    const res = await Store.rejectIdp(id, reason);
     if (typeof AuditService !== 'undefined') {
       AuditService.log('Verifikasi', 'Pengembalian IDP untuk Revisi', `Mengembalikan berkas IDP ${v?.pegawai || 'ASN'} dengan catatan perbaikan: "${reason}"`, 'Peringatan');
     }
     this.closeModal('revisionReasonModal');
     this.closeDrawer('reviewDrawer');
-    App.toast('IDP telah dikembalikan kepada pegawai untuk direvisi', 'info');
+    if (res && res.ok === false) {
+      App.toast('Catatan revisi tersimpan lokal, namun gagal menyinkronkan ke Cloud.', 'warning');
+    } else {
+      App.toast('IDP telah dikembalikan kepada pegawai untuk direvisi', 'info');
+    }
     this.renderAdminVerification();
   },
 
@@ -8493,17 +8557,20 @@ const App = {
   // =========================================================================
   // FITUR FUNGSIONAL 1: TANDA TERIMA PENDAFTARAN IDP RESMI (FILING RECEIPT)
   // =========================================================================
-  openIdpFilingReceiptModal(customItem = null) {
+  async openIdpFilingReceiptModal(customItem = null) {
+    const activeYr = (typeof Store !== 'undefined' && Store.getActiveYear) ? Store.getActiveYear() : 2026;
     const u = customItem || Store.state.user || {
-      name: 'Rizky Aditya Pratama, S.Kom., M.Si.',
-      nip: '198701012010011001',
-      unit: 'Bidang Perencanaan Makro & Evaluasi Pembangunan',
-      jabatan: 'Penata Muda Tk. I (III/b) • Analis Perencanaan'
+      name: 'ANDI ARAFAT S.T., M.E.',
+      nip: '197407072002121008',
+      unitKerja: 'Bidang Perencanaan Makro, Pengendalian & Evaluasi',
+      jabatan: 'Kepala Bidang Perencanaan Makro, Pengendalian dan Evaluasi'
     };
 
-    const regNo = `REG-IDP/2026/BAPPEDA/${String(u.nip || '1001').slice(-6)}`;
+    const userNip = u.nip || '197407072002121008';
+    const regNo = `REG-IDP/${activeYr}/BAPPEDA/${String(userNip).slice(-6)}`;
     const now = new Date();
-    const dateStr = `${now.getDate()} Nov ${now.getFullYear()}, ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB`;
+    const bln = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'];
+    const dateStr = `${now.getDate()} ${bln[now.getMonth()]} ${now.getFullYear()}, ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB`;
 
     const regEl = document.getElementById('receiptRegNo');
     const timeEl = document.getElementById('receiptTimestamp');
@@ -8517,18 +8584,21 @@ const App = {
     const shaEl = document.getElementById('receiptShaDigest');
     const qrContainer = document.getElementById('receiptQrContainer');
 
+    const summary = (typeof Store !== 'undefined' && Store.getIdpSummary) ? Store.getIdpSummary() : { totalJp: 20, totalCost: 0 };
+    const totalJp = u.totalJp || summary.totalJp || 20;
+
     if (regEl) regEl.textContent = regNo;
     if (timeEl) timeEl.textContent = dateStr;
     if (nameEl) nameEl.textContent = u.pegawai || u.name || 'Pegawai ASN Bappeda';
-    if (nipEl) nipEl.textContent = u.nip || '198701012010011001';
-    if (unitEl) unitEl.textContent = `${u.jabatan || 'Analis Perencanaan'} • ${u.unit || 'Bappeda Prov. Lampung'}`;
-    if (karierEl) karierEl.textContent = u.targetKarier || 'JFT Perencana Ahli Muda — Level 3';
-    if (jpEl) jpEl.textContent = `${u.totalJp || 32} Jam Pelajaran (JP) ✓ Memenuhi Syarat Minimal 20 JP`;
-    if (biayaEl) biayaEl.textContent = u.estimasiBiaya || 'Rp0 (Metode E-Learning / MOOC Mandiri)';
+    if (nipEl) nipEl.textContent = userNip;
+    if (unitEl) unitEl.textContent = `${u.jabatan || 'Perencana / ASN'} • ${u.unitKerja || u.unit || 'Bappeda Prov. Lampung'}`;
+    if (karierEl) karierEl.textContent = u.targetKarier || Store.state.careerPlan?.targetJabatan || 'JFT Perencana Ahli Madya';
+    if (jpEl) jpEl.textContent = `${totalJp} Jam Pelajaran (JP) ${totalJp >= 20 ? '✓ Memenuhi Syarat Minimal 20 JP' : '— Belum Mencapai 20 JP'}`;
+    if (biayaEl) biayaEl.textContent = u.estimasiBiaya || `Rp${(summary.totalCost || 0).toLocaleString('id-ID')}`;
 
     const status = customItem?.status || Store.state.idpState?.status || 'Diajukan';
     if (stageEl) {
-      if (status === 'Final') {
+      if (status === 'Final' || status === 'Disetujui') {
         stageEl.textContent = 'Tahap 3 Selesai (Sah TTE Kepala Badan)';
         stageEl.className = 'badge badge-success';
       } else if (status === 'Disetujui Atasan') {
@@ -8541,11 +8611,22 @@ const App = {
     }
 
     if (shaEl) {
-      shaEl.textContent = `#sha256:${Math.random().toString(16).substring(2, 10)}${Math.random().toString(16).substring(2, 10)}bappeda2026`;
+      const canonical = `${regNo}|${userNip}|${u.pegawai || u.name || ''}|${totalJp}|${activeYr}|${status}`;
+      let hexDigest = '';
+      try {
+        if (typeof crypto !== 'undefined' && crypto.subtle && typeof TextEncoder !== 'undefined') {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical));
+          hexDigest = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (e) { }
+      if (!hexDigest && typeof SecurityService !== 'undefined' && typeof SecurityService.hashSHA256 === 'function') {
+        hexDigest = await SecurityService.hashSHA256(canonical);
+      }
+      shaEl.textContent = `#sha256:${(hexDigest || canonical).slice(0, 24)}bappeda${activeYr}`;
     }
 
     if (qrContainer && typeof TTEService !== 'undefined' && TTEService.generateQrSvg) {
-      const verifUrl = `https://website-bappeda.vercel.app/verif.html?reg=${encodeURIComponent(regNo)}&nip=${encodeURIComponent(u.nip || '')}`;
+      const verifUrl = `https://website-bappeda.vercel.app/verif.html?reg=${encodeURIComponent(regNo)}&nip=${encodeURIComponent(userNip)}&tahun=${encodeURIComponent(activeYr)}`;
       qrContainer.innerHTML = TTEService.generateQrSvg(verifUrl, 54);
     }
 

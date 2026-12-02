@@ -414,7 +414,7 @@ const Store = {
           periode: 'Des 2026',
           estimasi: 0,
           status: 'Direncanakan',
-          details: { mentee: 'Rizky Aditya Pratama', hasil: 'Peningkatan koordinasi' }
+          details: { mentee: 'ANDI ARAFAT S.T., M.E.', hasil: 'Peningkatan koordinasi' }
         },
         {
           id: 4,
@@ -436,7 +436,7 @@ const Store = {
     realizations: [
       {
         id: 1,
-        pegawai: 'Rizky Aditya Pratama, S.Kom., M.Si.',
+        pegawai: 'ANDI ARAFAT S.T., M.E.',
         program: 'Pelatihan Analisis Data Perencanaan dengan Python & PowerBI',
         metode: 'Diklat Teknis',
         tanggal: '15 Nov 2026',
@@ -447,7 +447,7 @@ const Store = {
       },
       {
         id: 2,
-        pegawai: 'Rizky Aditya Pratama, S.Kom., M.Si.',
+        pegawai: 'ANDI ARAFAT S.T., M.E.',
         program: 'Workshop Strategic Decision Making Kebijakan Publik',
         metode: 'Workshop',
         tanggal: '05 Des 2026',
@@ -515,18 +515,18 @@ const Store = {
       {
         id: 3,
         programId: 2,
-        nip: '198701012010011001',
-        pegawai: 'Rizky Aditya Pratama, S.Kom., M.Si.',
+        nip: '197407072002121008',
+        pegawai: 'ANDI ARAFAT S.T., M.E.',
         program: 'Pelatihan Analisis Data Perencanaan dengan Python & PowerBI',
         kompetensi: 'Analisis Data Perencanaan',
         rencanaAksi: 'Pembangunan Dashboard Interaktif Indikator Makro Ekonomi dan Evaluasi Renja Bappeda Lampung',
         outputKonkret: 'Aplikasi Web Dashboard Visualisasi Data Makro & Dokumen Laporan Triwulan',
         targetWaktu: 'Triwulan II 2026',
-        unitKerja: 'Bidang Perencanaan, Pengendalian & Evaluasi Pembangunan Daerah',
+        unitKerja: 'Bidang Perencanaan Makro, Pengendalian & Evaluasi',
         status: 'Tuntas Terealisasi',
         statusPengesahan: 'Disahkan Atasan',
         nilaiDampak: 5,
-        namaVerifikator: 'ANDI ARAFAT S.T., M.E.',
+        namaVerifikator: 'Dr. IR. H. HENDRIYANTO, M.T.',
         tanggalPengesahan: '19 November 2026',
         tanggalSelesai: '18 November 2026',
         tipeBukti: 'link',
@@ -537,14 +537,14 @@ const Store = {
       {
         id: 4,
         programId: 1,
-        nip: '198701012010011001',
-        pegawai: 'Rizky Aditya Pratama, S.Kom., M.Si.',
+        nip: '197407072002121008',
+        pegawai: 'ANDI ARAFAT S.T., M.E.',
         program: 'Service Excellence dalam Perencanaan Pembangunan (Coaching)',
         kompetensi: 'Pelayanan Publik & Komunikasi',
         rencanaAksi: 'Penyusunan Standar Operasional Prosedur (SOP) Layanan Konsultasi Dokumen Perencanaan ke OPD',
         outputKonkret: 'Dokumen SOP Layanan Desk Konsultasi Perencanaan & Buku Saku ASN',
         targetWaktu: 'Triwulan IV 2026',
-        unitKerja: 'Bidang Perencanaan, Pengendalian & Evaluasi Pembangunan Daerah',
+        unitKerja: 'Bidang Perencanaan Makro, Pengendalian & Evaluasi',
         status: 'Sedang Berjalan',
         statusPengesahan: 'Menunggu Pengesahan Atasan',
         tanggalSelesai: '-',
@@ -556,14 +556,14 @@ const Store = {
       {
         id: 5,
         programId: 4,
-        nip: '198701012010011001',
-        pegawai: 'Rizky Aditya Pratama, S.Kom., M.Si.',
+        nip: '197407072002121008',
+        pegawai: 'ANDI ARAFAT S.T., M.E.',
         program: 'Workshop Strategic Decision Making Kebijakan Publik',
         kompetensi: 'Pengambilan Keputusan Strategis',
         rencanaAksi: 'Penyusunan Matriks Prioritas Usulan Musrenbang Terintegrasi Berbasis Skoring Dampak Sosial',
         outputKonkret: 'Kertas Kerja Kebijakan & Formula Skoring Usulan Prioritas Pembangunan',
         targetWaktu: 'Triwulan III 2026',
-        unitKerja: 'Bidang Perencanaan, Pengendalian & Evaluasi Pembangunan Daerah',
+        unitKerja: 'Bidang Perencanaan Makro, Pengendalian & Evaluasi',
         status: 'Direncanakan',
         tanggalSelesai: '-',
         buktiTindakLanjut: '-',
@@ -575,11 +575,11 @@ const Store = {
     verifications: [
       {
         id: 101,
-        pegawai: 'Rizky Aditya Pratama, S.Kom., M.Si.',
-        nip: '198701012010011001',
-        jabatan: 'Analis Perencanaan Ahli Muda',
-        jenisJabatan: 'JFT',
-        unitKerja: 'Bidang Perencanaan Makro & Pendanaan Pembangunan',
+        pegawai: 'ANDI ARAFAT S.T., M.E.',
+        nip: '197407072002121008',
+        jabatan: 'Kepala Bidang Perencanaan Makro, Pengendalian dan Evaluasi',
+        jenisJabatan: 'Struktural',
+        unitKerja: 'Bidang Perencanaan Makro, Pengendalian & Evaluasi',
         targetKarier: 'JFT Muda — Level 3',
         rencanaKarier: 'Pengembangan pelayanan publik dan kapasitas analisis makro',
         programCount: 4,
@@ -1514,10 +1514,22 @@ const Store = {
       }
     }
 
-    this.state.user = {
-      ...this.state.user,
-      ...sessionUser
-    };
+    const prevNip = String(this.state.currentSession?.nip || this.state.user?.nip || '').replace(/[^0-9]/g, '');
+    const nextNip = String(sessionUser.nip || '').replace(/[^0-9]/g, '');
+
+    if (prevNip && nextNip && prevNip !== nextNip) {
+      // Isolasi penuh saat berganti akun: reset IDP, realisasi & notifikasi sesi sebelumnya
+      this.state.idpState = { status: 'Draft', progress: 0, verificationNote: '', programs: [] };
+      this.state.idpByYear = {};
+      this.state.notifications = [];
+      this.state.realizations = [];
+      this.state.user = { ...sessionUser };
+    } else {
+      this.state.user = {
+        ...this.state.user,
+        ...sessionUser
+      };
+    }
     this.state.currentSession = sessionUser;
 
     // Simpan ke sessionStorage (sesi otomatis berakhir saat browser/aplikasi ditutup)
@@ -1610,10 +1622,10 @@ const Store = {
       }
     }
 
-    // 2. Mode Fallback (Jika RPC di database belum dijalankan)
+    // 2. Mode Fallback (Jika RPC di database belum dijalankan; hindari query kolom password)
     const { data: matchedRows, error } = await supabaseClient
       .from('pegawai')
-      .select('nip, nama, pangkat, jabatan, unit_kerja, jenis_jabatan, role, pendidikan, masa_kerja, nine_box, password, password_updated_at, is_password_changed')
+      .select('nip, nama, pangkat, jabatan, unit_kerja, jenis_jabatan, role, pendidikan, masa_kerja, nine_box, password_updated_at, is_password_changed')
       .eq('nip', cleanNip);
 
     if (error) {
@@ -1626,31 +1638,18 @@ const Store = {
     }
 
     const matched = matchedRows[0];
+    const fallbackAcc = localAcc || (this.accounts || []).find(a => String(a.nip || '').trim() === cleanNip);
     const defaultRolePassword = 'password';
-    const storedPass = matched.password || defaultRolePassword;
+    const storedPass = (fallbackAcc && fallbackAcc.password) || defaultRolePassword;
 
-    // Verifikasi Password
+    // Verifikasi Password lokal tanpa membaca kolom sensitif database
     const isChanged = Boolean(matched.is_password_changed);
     const isValidPass = await this.verifyPassword(cleanPass, storedPass, isChanged);
     if (!isValidPass) {
       throw new Error('Kata sandi yang Anda masukkan salah. Silakan periksa NIP & Kata Sandi Anda.');
     }
 
-    // Auto-upgrade legacy plain text password to SHA-256 hash in background
-    let isHashed = storedPass.startsWith('$sha256$');
-    if (!isHashed) {
-      try {
-        const newHash = await this.hashPassword(cleanPass);
-        await supabaseClient
-          .from('pegawai')
-          .update({ password: newHash })
-          .eq('nip', cleanNip);
-        matched.password = newHash;
-        isHashed = true;
-      } catch (e) {
-        console.warn("Auto-upgrade password hash failed:", e);
-      }
-    }
+    const isHashed = String(storedPass).startsWith('$sha256$');
 
     // Success: Store Session
     const sessionUser = {
@@ -1728,22 +1727,10 @@ const Store = {
       }
     }
 
-    // 2. Mode Fallback (Manual query jika RPC belum dijalankan di database)
-    let currentDbPass = 'password';
-    let isChanged = false;
-    try {
-      const { data: rows } = await supabaseClient
-        .from('pegawai')
-        .select('password, role, is_password_changed')
-        .eq('nip', activeNip);
-      if (rows && rows.length > 0) {
-        const r = rows[0];
-        currentDbPass = r.password || 'password';
-        isChanged = Boolean(r.is_password_changed);
-      }
-    } catch (e) {
-      console.warn("Gagal fetch pass dari Supabase:", e);
-    }
+    // 2. Mode Fallback (Lokal jika RPC belum tersedia; hindari akses langsung ke kolom pegawai.password)
+    const localAcc = (this.accounts || []).find(a => String(a.nip || '').trim() === activeNip);
+    const currentDbPass = (localAcc && localAcc.password) || 'password';
+    const isChanged = Boolean(this.state.currentSession?.isPasswordChanged || this.state.user?.isPasswordChanged);
 
     // Verifikasi password lama
     const isOldCorrect = await this.verifyPassword(cleanOld, currentDbPass, isChanged);
@@ -1751,29 +1738,19 @@ const Store = {
       throw new Error('Kata sandi saat ini yang Anda masukkan salah.');
     }
 
-    try {
-      const { error } = await supabaseClient
-        .from('pegawai')
-        .update({
-          password: hashedNew,
-          password_updated_at: nowIso,
-          is_password_changed: true
-        })
-        .eq('nip', activeNip);
-
-      if (error) {
-        console.error("Supabase Password Update Error:", error);
-        if (error.message && (error.message.includes('Could not find') || error.message.includes('column'))) {
-          console.warn("Tabel Supabase belum memiliki kolom 'password', simpan sesi lokal:", error.message);
-        } else {
-          throw new Error(`Gagal memperbarui kata sandi di cloud: ${error.message}`);
-        }
+    // Update metadata non-sensitif di cloud (best-effort) + perbarui cache sesi lokal
+    if (typeof supabaseClient !== 'undefined') {
+      try {
+        await supabaseClient
+          .from('pegawai')
+          .update({
+            password_updated_at: nowIso,
+            is_password_changed: true
+          })
+          .eq('nip', activeNip);
+      } catch (err) {
+        console.warn("Update metadata password fallback dilewati:", err);
       }
-    } catch (err) {
-      if (err.message && err.message.includes('Gagal memperbarui') && !err.message.includes('Could not find')) {
-        throw err;
-      }
-      console.warn("Update Supabase password background fail (fallback local active):", err);
     }
 
     // Update local session & state
@@ -1799,6 +1776,18 @@ const Store = {
 
   logoutSession() {
     this.state.currentSession = null;
+    this.state.idpState = { status: 'Draft', progress: 0, verificationNote: '', programs: [] };
+    this.state.idpByYear = {};
+    this.state.notifications = [];
+    this.state.realizations = [];
+    if (this.state.user) {
+      this.state.user = {
+        ...this.state.user,
+        nip: '',
+        name: '',
+        role: 'pegawai'
+      };
+    }
     try {
       sessionStorage.removeItem(SESSION_KEY);
       localStorage.removeItem(SESSION_KEY);
@@ -1835,16 +1824,22 @@ const Store = {
         this.state.idpState.verificationNote = '';
       }
 
-      // 2. Ambil rincian program dari Supabase
+      // 2. Ambil rincian program dari Supabase dan filter sesuai tahun anggaran aktif
       const { data: progData, error: progErr } = await supabaseClient
         .from('idp_programs')
         .select('*')
         .eq('nip', cleanNip)
         .order('id', { ascending: true });
 
-      if (!progErr && progData && progData.length > 0) {
-        const remotePrograms = progData.map(p => ({
+      if (!progErr && Array.isArray(progData)) {
+        const yearFilteredProgData = progData.filter(p => {
+          const rowYear = p.tahun ? String(p.tahun) : '2026';
+          return rowYear === activeYr;
+        });
+
+        const remotePrograms = yearFilteredProgData.map(p => ({
           id: p.id,
+          tahun: p.tahun ? String(p.tahun) : '2026',
           kompetensi: p.kompetensi,
           metode: p.metode,
           topik: p.topik,
@@ -1873,11 +1868,12 @@ const Store = {
           }
         });
 
-        // Pertahankan program buatan user lokal yang belum ada di Supabase
+        // Pertahankan program buatan user lokal untuk tahun aktif yang belum ada di Supabase
         const existingRemoteTopiks = new Set(remotePrograms.map(p => String(p.topik || '').toLowerCase()));
-        const localOnlyPrograms = (this.state.idpState?.programs || []).filter(p =>
-          p.isUserInput && !existingRemoteTopiks.has(String(p.topik || '').toLowerCase())
-        );
+        const localOnlyPrograms = (this.state.idpState?.programs || []).filter(p => {
+          const pYear = p.tahun ? String(p.tahun) : activeYr;
+          return p.isUserInput && pYear === activeYr && !existingRemoteTopiks.has(String(p.topik || '').toLowerCase());
+        });
 
         this.state.idpState.programs = [...localOnlyPrograms, ...remotePrograms];
         this.syncIdpStatusWithRealizations();
@@ -2224,8 +2220,11 @@ const Store = {
 
   async addProgram(programData) {
     const tempId = Date.now();
+    const activeYr = String(programData.tahun || this.getActiveYear());
     const newProgram = {
       id: tempId,
+      tahun: activeYr,
+      isUserInput: true,
       ...programData,
       jp: parseInt(programData.jp) || 0,
       estimasi: parseInt(programData.estimasi) || 0,
@@ -2235,40 +2234,59 @@ const Store = {
     this.updateUserStats();
     this.save();
 
-    // Simpan ke Supabase di background
+    // Simpan ke Supabase dan tunggu konfirmasi
     const userNip = this.state.user?.nip;
     if (userNip && typeof supabaseClient !== 'undefined') {
+      const payload = {
+        nip: String(userNip).trim(),
+        tahun: activeYr,
+        kompetensi: newProgram.kompetensi,
+        metode: newProgram.metode,
+        topik: newProgram.topik,
+        jenis_diklat: newProgram.jenisDiklat,
+        jp: newProgram.jp,
+        penyelenggara: newProgram.penyelenggara,
+        periode: newProgram.periode,
+        periode_mulai: newProgram.periodeMulai,
+        periode_selesai: newProgram.periodeSelesai,
+        estimasi: newProgram.estimasi,
+        keterangan: newProgram.keterangan,
+        status: newProgram.status
+      };
       try {
-        const { data, error } = await supabaseClient
+        let { data, error } = await supabaseClient
           .from('idp_programs')
-          .insert({
-            nip: String(userNip).trim(),
-            kompetensi: newProgram.kompetensi,
-            metode: newProgram.metode,
-            topik: newProgram.topik,
-            jenis_diklat: newProgram.jenisDiklat,
-            jp: newProgram.jp,
-            penyelenggara: newProgram.penyelenggara,
-            periode: newProgram.periode,
-            periode_mulai: newProgram.periodeMulai,
-            periode_selesai: newProgram.periodeSelesai,
-            estimasi: newProgram.estimasi,
-            keterangan: newProgram.keterangan,
-            status: newProgram.status
-          })
+          .insert(payload)
           .select()
           .single();
 
+        // Kompatibel jika tabel idp_programs di database belum memiliki kolom tahun
+        if (error && error.message && error.message.toLowerCase().includes('tahun')) {
+          const { tahun: _omitYear, ...legacyPayload } = payload;
+          const retry = await supabaseClient
+            .from('idp_programs')
+            .insert(legacyPayload)
+            .select()
+            .single();
+          data = retry.data;
+          error = retry.error;
+        }
+
         if (!error && data) {
           newProgram.id = data.id;
+          newProgram.isUserInput = false;
           this.save();
+          return { ok: true, program: newProgram };
         } else if (error) {
           console.error("Supabase insert program error:", error);
+          return { ok: false, program: newProgram, error };
         }
       } catch (e) {
         console.error("Gagal sync program ke Supabase:", e);
+        return { ok: false, program: newProgram, error: e };
       }
     }
+    return { ok: true, program: newProgram };
   },
 
   async updateProgram(id, updatedData) {
@@ -2324,11 +2342,16 @@ const Store = {
           .delete()
           .eq('id', id);
 
-        if (error) console.error("Supabase delete program error:", error);
+        if (error) {
+          console.error("Supabase delete program error:", error);
+          return { ok: false, error };
+        }
       } catch (e) {
         console.error("Gagal hapus program dari Supabase:", e);
+        return { ok: false, error: e };
       }
     }
+    return { ok: true };
   },
 
   // =========================================================================
@@ -2456,18 +2479,17 @@ const Store = {
   },
 
   getActionPlans(targetNip = null) {
-    if (!Array.isArray(this.state.actionPlans) || this.state.actionPlans.length === 0) {
+    if (!Array.isArray(this.state.actionPlans)) {
       this.state.actionPlans = (this.defaultState && this.defaultState.actionPlans)
         ? JSON.parse(JSON.stringify(this.defaultState.actionPlans))
         : [];
     }
     const myNip = String(targetNip || this.state.user?.nip || '').replace(/[^0-9]/g, '');
     if (!myNip) return this.state.actionPlans;
-    const filtered = this.state.actionPlans.filter(ap => {
+    return this.state.actionPlans.filter(ap => {
       const apNip = String(ap.nip || '').replace(/[^0-9]/g, '');
-      return !apNip || apNip === myNip;
+      return apNip === myNip;
     });
-    return filtered.length > 0 ? filtered : this.state.actionPlans;
   },
 
   saveActionPlan(planData) {
@@ -2475,9 +2497,9 @@ const Store = {
       this.state.actionPlans = [];
     }
     const currentAsn = this.state.user || {
-      name: 'Rizky Aditya Pratama, S.Kom., M.Si.',
-      nip: '198701012010011001',
-      unitKerja: 'Bidang Perencanaan, Pengendalian & Evaluasi Pembangunan Daerah'
+      name: 'ANDI ARAFAT S.T., M.E.',
+      nip: '197407072002121008',
+      unitKerja: 'Bidang Perencanaan Makro, Pengendalian & Evaluasi'
     };
 
     let savedItem = null;
@@ -2879,7 +2901,7 @@ const Store = {
 
       if (typeof supabaseClient !== 'undefined' && item.nip) {
         try {
-          await supabaseClient
+          const { error: upErr } = await supabaseClient
             .from('idp_submissions')
             .upsert({
               nip: item.nip,
@@ -2890,8 +2912,13 @@ const Store = {
               verified_by: this.state.user?.name || 'Kasubbag Kepegawaian',
               updated_at: new Date().toISOString()
             });
+          if (upErr) {
+            console.error("Gagal approve IDP di Supabase:", upErr);
+            return { ok: false, error: upErr };
+          }
         } catch (e) {
           console.error("Gagal approve IDP di Supabase:", e);
+          return { ok: false, error: e };
         }
       }
 
@@ -2928,7 +2955,7 @@ const Store = {
 
       if (typeof supabaseClient !== 'undefined' && item.nip) {
         try {
-          await supabaseClient
+          const { error: rejErr } = await supabaseClient
             .from('idp_submissions')
             .upsert({
               nip: item.nip,
@@ -2939,8 +2966,13 @@ const Store = {
               verified_by: this.state.user?.name || 'Kasubbag Kepegawaian',
               updated_at: new Date().toISOString()
             });
+          if (rejErr) {
+            console.error("Gagal reject IDP di Supabase:", rejErr);
+            return { ok: false, error: rejErr };
+          }
         } catch (e) {
           console.error("Gagal reject IDP di Supabase:", e);
+          return { ok: false, error: e };
         }
       }
 

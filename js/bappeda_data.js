@@ -5016,8 +5016,8 @@ const BAPPEDA_DATA = {
     {
       "id": "EPP-2026-003",
       "tahun": 2026,
-      "pegawaiNama": "RIZKY ADITYA PRATAMA, S.Kom., M.Si.",
-      "pegawaiNip": "198701012010011001",
+      "pegawaiNama": "ANDI ARAFAT S.T., M.E.",
+      "pegawaiNip": "197407072002121008",
       "pegawaiJabatan": "Analis Perencanaan Ahli Muda",
       "pegawaiUnit": "Bidang Infrastruktur & Kewilayahan",
       "diklatNama": "Pelatihan Analisis Data Geospasial & WebGIS Perencanaan Tata Ruang Daerah",

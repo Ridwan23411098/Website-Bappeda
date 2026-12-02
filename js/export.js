@@ -2282,11 +2282,11 @@ const ExportService = {
   // =========================================================================
   printActionPlanFollowUp() {
     const u = Store.state.user || {
-      name: 'Rizky Aditya Pratama, S.Kom., M.Si.',
-      nip: '198701012010011001',
-      pangkat: 'Penata Tk. I (III/d)',
-      jabatan: 'Perencana Ahli Pertama',
-      unitKerja: 'Bidang Perencanaan, Pengendalian & Evaluasi Pembangunan Daerah'
+      name: 'ANDI ARAFAT S.T., M.E.',
+      nip: '197407072002121008',
+      pangkat: 'Pembina Tk. I (IV/b)',
+      jabatan: 'Kepala Bidang Perencanaan Makro, Pengendalian dan Evaluasi',
+      unitKerja: 'Bidang Perencanaan Makro, Pengendalian & Evaluasi'
     };
 
     const actionPlans = Store.getActionPlans ? Store.getActionPlans(u.nip) : (Store.state.actionPlans || []);
@@ -2478,11 +2478,11 @@ const ExportService = {
   // =========================================================================
   printCertificateOfCompliance() {
     const u = Store.state.user || {
-      name: 'Rizky Aditya Pratama, S.Kom., M.Si.',
-      nip: '198701012010011001',
-      pangkat: 'Penata Tk. I (III/d)',
-      jabatan: 'Perencana Ahli Pertama',
-      unitKerja: 'Bidang Perencanaan, Pengendalian & Evaluasi Pembangunan Daerah'
+      name: 'ANDI ARAFAT S.T., M.E.',
+      nip: '197407072002121008',
+      pangkat: 'Pembina Tk. I (IV/b)',
+      jabatan: 'Kepala Bidang Perencanaan Makro, Pengendalian dan Evaluasi',
+      unitKerja: 'Bidang Perencanaan Makro, Pengendalian & Evaluasi'
     };
 
     const programs = Store.state.idpState?.programs || [];
@@ -2649,9 +2649,10 @@ const ExportService = {
   printExecutiveFollowUpReport() {
     const kopHtml = LambangLampung.getKopSuratHtml();
     const now = new Date();
+    const activeYr = (typeof Store !== 'undefined' && Store.getActiveYear) ? Number(Store.getActiveYear()) : now.getFullYear();
     const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     const tanggalSurat = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
-    const docRegNo = `800.1.1/REKAP-TL/0481/VI.01/BAPPEDA/${now.getFullYear()}`;
+    const docRegNo = `800.1.1/REKAP-TL/0481/VI.01/BAPPEDA/${activeYr}`;
 
     let printContainer = document.getElementById('officialPrintContainer');
     if (!printContainer) {
@@ -2660,14 +2661,70 @@ const ExportService = {
       document.body.appendChild(printContainer);
     }
 
-    const units = [
-      { nama: 'Sekretariat Bappeda', pegawaiCount: 18, totalAksi: 16, tuntas: 13, berjalan: 3, rasio: '81.2%' },
-      { nama: 'Bidang Perencanaan, Pengendalian & Evaluasi (PPE)', pegawaiCount: 16, totalAksi: 18, tuntas: 15, berjalan: 3, rasio: '83.3%' },
-      { nama: 'Bidang Pemerintahan & Pembangunan Manusia (PMM)', pegawaiCount: 15, totalAksi: 14, tuntas: 10, berjalan: 4, rasio: '71.4%' },
-      { nama: 'Bidang Perekonomian & Sumber Daya Alam (PSDA)', pegawaiCount: 14, totalAksi: 15, tuntas: 11, berjalan: 4, rasio: '73.3%' },
-      { nama: 'Bidang Infrastruktur & Kewilayahan (IPW)', pegawaiCount: 16, totalAksi: 16, tuntas: 12, berjalan: 4, rasio: '75.0%' },
-      { nama: 'Kelompok Jabatan Fungsional Tertentu (JFT)', pegawaiCount: 20, totalAksi: 22, tuntas: 17, berjalan: 5, rasio: '77.3%' }
+    const employees = (typeof Store !== 'undefined' && Array.isArray(Store.state?.employees)) ? Store.state.employees : [];
+    const plans = (typeof Store !== 'undefined' && Array.isArray(Store.state?.actionPlans))
+      ? Store.state.actionPlans.filter(p => !p.tahun || Number(p.tahun) === activeYr)
+      : [];
+
+    const classifyUnit = (unitStr, jenisStr) => {
+      const u = String(unitStr || '').toLowerCase();
+      if (u.includes('sekretariat')) return 'Sekretariat Bappeda';
+      if (u.includes('makro') || u.includes('ppe') || u.includes('pmpe')) return 'Bidang Perencanaan Makro, Pengendalian & Evaluasi (PMPE)';
+      if (u.includes('pemerintahan') || u.includes('pmm')) return 'Bidang Pemerintahan & Pembangunan Manusia (PMM)';
+      if (u.includes('perekonomian') || u.includes('psda')) return 'Bidang Perekonomian & Sumber Daya Alam (PSDA)';
+      if (u.includes('infrastruktur') || u.includes('ipw')) return 'Bidang Infrastruktur & Kewilayahan (IPW)';
+      if (u.includes('riset') || u.includes('brida')) return 'Bidang Riset, Inovasi & Daerah (RIDA)';
+      if (String(jenisStr || '').toUpperCase() === 'JFT') return 'Kelompok Jabatan Fungsional Tertentu (JFT)';
+      return 'Unit Kerja Bappeda Lainnya';
+    };
+
+    const unitOrder = [
+      'Sekretariat Bappeda',
+      'Bidang Perencanaan Makro, Pengendalian & Evaluasi (PMPE)',
+      'Bidang Pemerintahan & Pembangunan Manusia (PMM)',
+      'Bidang Perekonomian & Sumber Daya Alam (PSDA)',
+      'Bidang Infrastruktur & Kewilayahan (IPW)',
+      'Bidang Riset, Inovasi & Daerah (RIDA)',
+      'Kelompok Jabatan Fungsional Tertentu (JFT)',
+      'Unit Kerja Bappeda Lainnya'
     ];
+    const unitBuckets = new Map();
+    unitOrder.forEach(name => unitBuckets.set(name, { nama: name, pegawaiCount: 0, totalAksi: 0, tuntas: 0, berjalan: 0 }));
+
+    const empUnitByNip = new Map();
+    employees.forEach(emp => {
+      const label = classifyUnit(emp.unit, emp.jenis);
+      const cleanNip = String(emp.nip || '').replace(/[^0-9]/g, '');
+      if (cleanNip) empUnitByNip.set(cleanNip, label);
+      const bucket = unitBuckets.get(label);
+      if (bucket) bucket.pegawaiCount += 1;
+    });
+
+    plans.forEach(ap => {
+      const cleanNip = String(ap.nip || '').replace(/[^0-9]/g, '');
+      const label = empUnitByNip.get(cleanNip) || classifyUnit(ap.unitKerja, '');
+      const bucket = unitBuckets.get(label);
+      if (!bucket) return;
+      bucket.totalAksi += 1;
+      if (ap.status === 'Tuntas Terealisasi' || ap.statusPengesahan === 'Disahkan Atasan') {
+        bucket.tuntas += 1;
+      } else {
+        bucket.berjalan += 1;
+      }
+    });
+
+    const units = Array.from(unitBuckets.values())
+      .filter(u => u.pegawaiCount > 0 || u.totalAksi > 0)
+      .map(u => ({
+        ...u,
+        rasio: u.totalAksi > 0 ? `${((u.tuntas / u.totalAksi) * 100).toFixed(1)}%` : '0.0%'
+      }));
+
+    const grandEmployees = units.reduce((s, u) => s + u.pegawaiCount, 0);
+    const grandAksi = units.reduce((s, u) => s + u.totalAksi, 0);
+    const grandTuntas = units.reduce((s, u) => s + u.tuntas, 0);
+    const grandBerjalan = units.reduce((s, u) => s + u.berjalan, 0);
+    const grandRasio = grandAksi > 0 ? `${((grandTuntas / grandAksi) * 100).toFixed(1)}%` : '0.0%';
 
     let unitRows = units.map((u, i) => `
       <tr>
@@ -2690,7 +2747,7 @@ const ExportService = {
             REKAPITULASI LAPORAN MONITORING TINDAK LANJUT AKSI NYATA PENGEMBANGAN KOMPETENSI ASN
           </h2>
           <div style="font-size: 10pt; font-weight: 700; margin-top: 3px; font-family: Arial, sans-serif;">
-            BADAN PERENCANAAN PEMBANGUNAN DAERAH PROVINSI LAMPUNG TAHUN ANGGARAN ${now.getFullYear()}
+            BADAN PERENCANAAN PEMBANGUNAN DAERAH PROVINSI LAMPUNG TAHUN ANGGARAN ${activeYr}
           </div>
           <div style="font-size: 9pt; font-family: Arial, sans-serif; margin-top: 2px;">
             NOMOR: ${docRegNo}
@@ -2713,11 +2770,11 @@ const ExportService = {
             ${unitRows}
             <tr style="background-color: #f8fafc; font-weight: 750;">
               <td colspan="2" style="border: 1px solid #000; padding: 8px; text-align: center;">TOTAL BAPPEDA PROVINSI LAMPUNG</td>
-              <td style="border: 1px solid #000; padding: 8px; text-align: center;">99 ASN</td>
-              <td style="border: 1px solid #000; padding: 8px; text-align: center;">101 Aksi</td>
-              <td style="border: 1px solid #000; padding: 8px; text-align: center; color: #15803d;">78 Output</td>
-              <td style="border: 1px solid #000; padding: 8px; text-align: center; color: #a16207;">23 Output</td>
-              <td style="border: 1px solid #000; padding: 8px; text-align: center;">77.2%</td>
+              <td style="border: 1px solid #000; padding: 8px; text-align: center;">${grandEmployees} ASN</td>
+              <td style="border: 1px solid #000; padding: 8px; text-align: center;">${grandAksi} Aksi</td>
+              <td style="border: 1px solid #000; padding: 8px; text-align: center; color: #15803d;">${grandTuntas} Output</td>
+              <td style="border: 1px solid #000; padding: 8px; text-align: center; color: #a16207;">${grandBerjalan} Output</td>
+              <td style="border: 1px solid #000; padding: 8px; text-align: center;">${grandRasio}</td>
             </tr>
           </tbody>
         </table>
@@ -4061,8 +4118,8 @@ const AuditService = {
         id: 'AUD-20261014-011',
         timestamp: '2026-10-14T03:12:00Z',
         waktuFormatted: '14 Okt 2026, 10:12 WIB',
-        aktor: 'RIZKY ADITYA PRATAMA S.T.',
-        nip: '198804152011011003',
+        aktor: 'ANDI ARAFAT S.T., M.E.',
+        nip: '197407072002121008',
         role: 'Pegawai ASN',
         kategori: 'Realisasi',
         aktivitas: 'Unggah Berkas Sertifikat Realisasi',
@@ -4092,7 +4149,7 @@ const AuditService = {
         role: 'Kasubbag Kepegawaian',
         kategori: 'Verifikasi',
         aktivitas: 'Verifikasi & Pengesahan IDP Pegawai',
-        detail: 'Menyetujui dokumen IDP 2026 Sdr. Rizky Aditya Pratama (Analis Perencanaan Ahli Muda) status FINAL 20 JP.',
+        detail: 'Menyetujui dokumen IDP 2026 Sdr. ANDI ARAFAT S.T., M.E. (Kepala Bidang PMPE) status FINAL 20 JP.',
         ipSaluran: '10.15.22.14 (LAN Bappeda)',
         status: 'Sukses'
       },
